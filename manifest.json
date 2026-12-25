@@ -1,0 +1,10 @@
+{
+  "name": "أستشيرني — استشارات قانونية",
+  "short_name": "أستشيرني",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#18100b",
+  "theme_color": "#24170f",
+  "dir": "rtl",
+  "lang": "ar"
+}
