@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>أستشيرني — منصة الاستشارات القانونية</title>
+  <meta name="theme-color" content="#24170f" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #18100b;
+      --bg-grad: radial-gradient(circle at top, #2e1d13 0%, #18100b 65%);
+      --card: #24170f;
+      --card-2: #312015;
+      --gold: #d6a856;
+      --gold-soft: rgba(214, 168, 86, 0.16);
+      --border: rgba(214, 168, 86, 0.26);
+      --text: #f7f0e6;
+      --muted: #cbb9a2;
+      --ok: #39a86b;
+      --err: #d6534d;
+      --wa: #25d366;
+    }
+    body.light-mode {
+      --bg: #f6f0e6;
+      --bg-grad: radial-gradient(circle at top, #efe4d2 0%, #f6f0e6 70%);
+      --card: #ffffff;
+      --card-2: #f9f4ec;
+      --gold: #8c5e24;
+      --gold-soft: rgba(140, 94, 36, 0.12);
+      --border: rgba(140, 94, 36, 0.25);
+      --text: #22160e;
+      --muted: #685442;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100%; font-family: "Cairo", system-ui, sans-serif; background: var(--bg-grad); color: var(--text); }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 16px;
+      background: color-mix(in srgb, var(--card) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo-ring {
+      width: 42px; height: 42px; border-radius: 50%;
+      display: grid; place-items: center;
+      border: 1.5px solid var(--gold); background: var(--gold-soft);
+      color: var(--gold); font-family: "Aref Ruqaa", serif; font-size: 1.05rem;
+    }
+    .brand-title { font-weight: 800; font-size: 1.12rem; color: var(--gold); line-height: 1.1; }
+    .brand-sub { font-size: 0.72rem; color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+      border-radius: 10px; padding: 7px 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 16px 16px 90px; }
+    .banner {
+      border-radius: 12px; padding: 11px 14px; margin-bottom: 14px;
+      border: 1px solid var(--border); background: var(--gold-soft);
+      font-size: 0.88rem; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .banner.ok { border-color: var(--ok); background: rgba(57, 168, 107, 0.14); }
+    .banner.err { border-color: var(--err); background: rgba(214, 83, 77, 0.16); }
+    .hidden { display: none !important; }
+
+    .nav-pills {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px;
+    }
+    .pill {
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      border-radius: 12px; padding: 10px 6px; font-weight: 700; font-size: 0.82rem; cursor: pointer;
+    }
+    .pill.active { background: var(--gold); color: #1b110a; border-color: var(--gold); }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; margin-bottom: 14px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.16);
+    }
+    h1, h2, h3 { margin: 0 0 8px; color: var(--gold); }
+    p { margin: 4px 0 10px; color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .field { margin-bottom: 10px; }
+    label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 5px; color: var(--text); }
+    input, select, textarea {
+      width: 100%; padding: 11px 12px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+      font-family: inherit; font-size: 0.92rem;
+    }
+    textarea { min-height: 84px; resize: vertical; }
+
+    .btn {
+      width: 100%; padding: 11px 14px; border-radius: 11px; border: none;
+      background: var(--gold); color: #1a110a; font-weight: 800; font-size: 0.92rem;
+      cursor: pointer; font-family: inherit;
+    }
+    .btn.ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn.ok { background: var(--ok); color: #fff; }
+    .btn.err { background: var(--err); color: #fff; }
+    .btn.wa { background: var(--wa); color: #0e1a12; }
+    .btn.sm { width: auto; padding: 8px 12px; font-size: 0.82rem; }
+
+    .service-card, .item-box {
+      border: 1px solid var(--border); background: var(--card-2);
+      border-radius: 13px; padding: 13px; margin-top: 10px;
+    }
+    .row-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .price-tag {
+      background: var(--gold-soft); color: var(--gold); border: 1px solid var(--border);
+      padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: 0.85rem; white-space: nowrap;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .code-box {
+      margin-top: 10px; padding: 12px; border-radius: 12px;
+      border: 1px dashed var(--gold); background: var(--gold-soft);
+      font-size: 0.9rem;
+    }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .stat { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
+    .stat strong { display: block; font-size: 1.2rem; color: var(--gold); }
+    .stat span { font-size: 0.76rem; color: var(--muted); }
+    .muted-note { font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-ring">أ</div>
+      <div>
+        <div class="brand-title">أستشيرني</div>
+        <div id="modeLabel" class="brand-sub">منصة الاستشارات القانونية</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()">نهاري</button>
+      <button class="icon-btn" id="installBtn" class="hidden" onclick="installPWA()">تثبيت</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="banner" class="banner hidden">
+      <span id="bannerText"></span>
+      <button class="icon-btn" onclick="hideBanner()">إغلاق</button>
+    </div>
+
+    <!-- واجهة الجمهور -->
+    <section id="publicApp">
+      <div class="nav-pills">
+        <button class="pill active" data-tab="tabServices" onclick="openTab('tabServices', this)">الخدمات</button>
+        <button class="pill" data-tab="tabBook" onclick="openTab('tabBook', this)">حجز ودفع</button>
+        <button class="pill" data-tab="tabLawyers" onclick="openTab('tabLawyers', this)">المحامون</button>
+        <button class="pill" data-tab="tabAccount" onclick="openTab('tabAccount', this)">حسابي</button>
+      </div>
+
+      <!-- الخدمات -->
+      <div id="tabServices" class="card">
+        <div class="row-top">
+          <div>
+            <h2>الخدمات القانونية</h2>
+            <p>اختر الخدمة لبدء الحجز فوراً. الأسعار متزامنة مع قاعدة البيانات.</p>
+          </div>
+          <input id="searchService" type="search" placeholder="ابحث عن خدمة..." oninput="renderServices()" style="max-width:210px;" />
+        </div>
+        <div id="servicesList"></div>
+      </div>
+
+      <!-- الحجز والدفع -->
+      <div id="tabBook" class="card hidden">
+        <h2>طلب استشارة وتأكيد السداد</h2>
+        <p>أدخل بياناتك واختر الخدمة لإرسال طلبك إلى خزنة المالك ومراجعة السداد.</p>
+        <div class="grid-2">
+          <div class="field">
+            <label>الخدمة المطلوبة</label>
+            <select id="bookService" onchange="syncBookAmount()"></select>
+          </div>
+          <div class="field">
+            <label>المبلغ (ج.م)</label>
+            <input id="bookAmount" type="number" min="0" placeholder="300" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>رقم واتساب الموكل</label>
+            <input id="bookWhatsapp" type="tel" placeholder="010xxxxxxxx" />
+          </div>
+          <div class="field">
+            <label>وسيلة الدفع</label>
+            <select id="bookMethod">
+              <option value="instapay">إنستا باي (InstaPay)</option>
+              <option value="vodafone_cash">فودافون كاش</option>
+              <option value="bank_transfer">تحويل بنكي</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>ملخص مختصر للاستشارة</label>
+          <textarea id="bookNotes" placeholder="اكتب ملخصاً واضحاً دون مشاركة مستندات حساسة في الطلب الأول..."></textarea>
+        </div>
+        <button class="btn" onclick="submitConsultation()">إرسال طلب الاستشارة</button>
+        <div id="bookResult" class="code-box hidden"></div>
+      </div>
+
+      <!-- المحامون المعتمدون -->
+      <div id="tabLawyers" class="card hidden">
+        <h2>المحامون المعتمدون</h2>
+        <p>القائمة تعرض المحامين المعتمدين رسمياً من إدارة المنصة.</p>
+        <div id="lawyersList"></div>
+      </div>
+
+      <!-- الحساب -->
+      <div id="tabAccount" class="card hidden">
+        <div id="signedInBox" class="hidden">
+          <h3>حسابك الحالي</h3>
+          <p id="signedInInfo"></p>
+          <button class="btn ghost" onclick="signOutAll()">تسجيل الخروج</button>
+        </div>
+        <div id="authForms">
+          <h3>تسجيل الدخول</h3>
+          <div class="grid-2">
+            <div class="field"><label>البريد الإلكتروني</label><input id="loginEmail" type="email" /></div>
+            <div class="field"><label>كلمة المرور</label><input id="loginPassword" type="password" /></div>
+          </div>
+          <button class="btn" onclick="loginUser()">دخول</button>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;" />
+
+          <h3>إنشاء حساب جديد</h3>
+          <div class="grid-2">
+            <div class="field">
+              <label>الصفة</label>
+              <select id="regRole">
+                <option value="client">موكل</option>
+                <option value="lawyer">محامي (بانتظار الاعتماد)</option>
+              </select>
+            </div>
+            <div class="field"><label>الاسم الكامل</label><input id="regName" type="text" /></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>رقم الهاتف / واتساب</label><input id="regPhone" type="tel" /></div>
+            <div class="field"><label>البريد الإلكتروني</label><input id="regEmail" type="email" /></div>
+          </div>
+          <div class="field"><label>كلمة المرور</label><input id="regPassword" type="password" /></div>
+          <button class="btn ghost" onclick="registerUser()">إنشاء الحساب</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- خزنة المالك السرية (?vault=estashirni-2026) -->
+    <section id="vaultApp" class="hidden">
+      <div id="vaultGate" class="card">
+        <h2>خزنة المالك السرية</h2>
+        <p>الدخول مقتصر على الحساب ذي الصلاحية <code>owner</code> في جدول <code>profiles</code>.</p>
+        <div class="field"><label>البريد الإلكتروني</label><input id="ownerEmail" type="email" /></div>
+        <div class="field"><label>كلمة المرور</label><input id="ownerPassword" type="password" /></div>
+        <button class="btn" onclick="ownerSignIn()">دخول الخزنة</button>
+      </div>
+
+      <div id="vaultPanel" class="hidden">
+        <div class="card">
+          <div class="row-top">
+            <div>
+              <h2>لوحة إدارة المالك</h2>
+              <p id="ownerMeta"></p>
+            </div>
+            <button class="btn ghost sm" onclick="signOutAll()">خروج</button>
+          </div>
+          <div class="stats">
+            <div class="stat"><strong id="statLawyers">0</strong><span>محامون</span></div>
+            <div class="stat"><strong id="statPayments">0</strong><span>طلبات دفع</span></div>
+            <div class="stat"><strong id="statPrices">0</strong><span>خدمات مسعّرة</span></div>
+          </div>
+        </div>
+
+        <div class="nav-pills" style="grid-template-columns:repeat(3,1fr);">
+          <button class="pill active" onclick="openVaultTab('vLawyers', this)">المحامون</button>
+          <button class="pill" onclick="openVaultTab('vPayments', this)">المدفوعات</button>
+          <button class="pill" onclick="openVaultTab('vPrices', this)">الأسعار</button>
+        </div>
+
+        <div id="vLawyers" class="card">
+          <h3>اعتماد وتعليق المحامين</h3>
+          <div id="vaultLawyersList"></div>
+        </div>
+
+        <div id="vPayments" class="card hidden">
+          <h3>مراجعة المدفوعات وتوليد الأكواد</h3>
+          <div id="vaultPaymentsList"></div>
+        </div>
+
+        <div id="vPrices" class="card hidden">
+          <h3>إضافة أو تحديث سعر خدمة</h3>
+          <div class="grid-2">
+            <div class="field"><label>معرّف الخدمة (ID)</label><input id="pId" placeholder="real_estate_sale" /></div>
+            <div class="field"><label>القسم</label><input id="pDomain" placeholder="القانون المدني" /></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>اسم الخدمة</label><input id="pName" placeholder="مراجعة عقد بيع عقاري" /></div>
+            <div class="field"><label>السعر (ج.م)</label><input id="pPrice" type="number" placeholder="500" /></div>
+          </div>
+          <button class="btn" onclick="saveServicePrice()">حفظ السعر</button>
+          <div id="vaultPricesList"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="muted-note">
+      تنبيهات لحظية عبر Supabase Realtime + مشاركة أكواد الجلسات عبر واتساب.
+    </div>
+  </main>
+
+  <script>
+    const SUPABASE_URL = 'https://nnemfmelpkvsemhatzgd.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_Ts-NTDvIrwtzuYATryHTSQ_aIcGhmFk';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const isVault = new URLSearchParams(window.location.search).get('vault') === 'estashirni-2026';
+    let servicesCache = [];
+    let deferredPrompt = null;
+    let channel = null;
+
+    const fallbackServices = [
+      { id: 'civil_consult', domain_name: 'القانون المدني', service_name: 'استشارة عقود والتزامات', price: 300 },
+      { id: 'corp_review', domain_name: 'الشركات والاستثمار', service_name: 'مراجعة تأسيس وتعديلات', price: 750 },
+      { id: 'real_estate_check', domain_name: 'العقارات', service_name: 'فحص مستندات ملكية', price: 500 }
+    ];
+
+    function notify(msg, type = '') {
+      const el = document.getElementById('banner');
+      document.getElementById('bannerText').textContent = msg;
+      el.className = 'banner ' + type;
+      el.classList.remove('hidden');
+    }
+    function hideBanner() { document.getElementById('banner').classList.add('hidden'); }
+
+    function toggleTheme() {
+      document.body.classList.toggle('light-mode');
+      document.getElementById('themeBtn').textContent =
+        document.body.classList.contains('light-mode') ? 'داكن' : 'نهاري';
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBtn').classList.remove('hidden');
+    });
+    async function installPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+    }
+
+    function openTab(id, btn) {
+      ['tabServices', 'tabBook', 'tabLawyers', 'tabAccount'].forEach(t => document.getElementById(t).classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+      document.querySelectorAll('#publicApp .pill').forEach(p => p.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    function openVaultTab(id, btn) {
+      ['vLawyers', 'vPayments', 'vPrices'].forEach(t => document.getElementById(t).classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+      document.querySelectorAll('#vaultApp .pill').forEach(p => p.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    function beep() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.frequency.value = 840;
+        g.gain.value = 0.05;
+        o.connect(g); g.connect(ctx.destination);
+        o.start();
+        setTimeout(() => { o.stop(); ctx.close(); }, 160);
+      } catch (_) {}
+    }
+
+    function bindRealtime() {
+      if (channel) return;
+      channel = sb.channel('estashirni-clean-rt')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'service_prices' }, () => {
+          loadServices();
+          if (isVault) loadVaultAll();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'consultations' }, () => {
+          beep();
+          notify('تحديث جديد في طلبات الاستشارة والدفع.', 'ok');
+          if (isVault) loadVaultAll();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => {
+          loadLawyers();
+          if (isVault) loadVaultAll();
+        })
+        .subscribe();
+    }
+
+    async function loadServices() {
+      const { data, error } = await sb.from('service_prices').select('*').order('domain_name');
+      servicesCache = (!error && data && data.length) ? data : fallbackServices;
+      renderServices();
+      populateBookSelect();
+    }
+
+    function renderServices() {
+      const q = (document.getElementById('searchService').value || '').trim().toLowerCase();
+      const rows = servicesCache.filter(s =>
+        (s.service_name || '').toLowerCase().includes(q) || (s.domain_name || '').toLowerCase().includes(q)
+      );
+      const box = document.getElementById('servicesList');
+      if (!rows.length) {
+        box.innerHTML = '<p>لا توجد خدمات مطابقة للبحث.</p>';
+        return;
+      }
+      box.innerHTML = rows.map(s => `
+        <div class="service-card">
+          <div class="row-top">
+            <div>
+              <strong>${escapeHtml(s.service_name)}</strong>
+              <p style="margin:2px 0 0;">${escapeHtml(s.domain_name || 'عام')}</p>
+            </div>
+            <span class="price-tag">${Number(s.price || 0)} ج.م</span>
+          </div>
+          <div class="actions">
+            <button class="btn sm" onclick="selectAndBook('${escapeAttr(s.id)}', ${Number(s.price || 0)})">احجز هذه الخدمة</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function populateBookSelect() {
+      const sel = document.getElementById('bookService');
+      sel.innerHTML = servicesCache.map(s =>
+        `<option value="${escapeAttr(s.id)}" data-price="${Number(s.price || 0)}">${escapeHtml(s.service_name)} (${Number(s.price || 0)} ج.م)</option>`
+      ).join('');
+      syncBookAmount();
+    }
+
+    function syncBookAmount() {
+      const sel = document.getElementById('bookService');
+      const opt = sel.options[sel.selectedIndex];
+      if (opt) document.getElementById('bookAmount').value = opt.dataset.price || 0;
+    }
+
+    function selectAndBook(id, price) {
+      document.getElementById('bookService').value = id;
+      document.getElementById('bookAmount').value = price;
+      openTab('tabBook', document.querySelector('#publicApp .pill[data-tab="tabBook"]'));
+    }
+
+    async function submitConsultation() {
+      const sel = document.getElementById('bookService');
+      const service = servicesCache.find(s => String(s.id) === String(sel.value)) || {};
+      const whatsapp = document.getElementById('bookWhatsapp').value.trim();
+      const amount = Number(document.getElementById('bookAmount').value || service.price || 0);
+      const method = document.getElementById('bookMethod').value;
+      const notes = document.getElementById('bookNotes').value.trim();
+      if (!whatsapp) return notify('أدخل رقم واتساب الموكل أولاً.', 'err');
+
+      const { data: { user } } = await sb.auth.getUser();
+      const payload = {
+        client_id: user ? user.id : null,
+        service_id: service.id || null,
+        service_name: service.service_name || 'استشارة قانونية',
+        amount,
+        payment_method: method,
+        payment_status: 'pending',
+        client_whatsapp: whatsapp,
+        notes
+      };
+      const { data, error } = await sb.from('consultations').insert(payload).select().single();
+      if (error) return notify('تعذّر إرسال الطلب: ' + error.message, 'err');
+
+      const res = document.getElementById('bookResult');
+      res.classList.remove('hidden');
+      res.innerHTML = `<strong>تم تسجيل طلبك بنجاح</strong><br/>رقم الطلب: <code>${escapeHtml(data.id)}</code> — الحالة: بانتظار تأكيد السداد من الإدارة.`;
+      notify('تم إرسال طلب الاستشارة بنجاح.', 'ok');
+    }
+
+    async function loadLawyers() {
+      const { data, error } = await sb.from('profiles')
+        .select('id,full_name,bar_degree,address')
+        .eq('role', 'lawyer').eq('approved', true);
+      const box = document.getElementById('lawyersList');
+      if (error || !data || !data.length) {
+        box.innerHTML = '<p>لا يوجد محامون معتمدون معروضون حالياً.</p>';
+        return;
+      }
+      box.innerHTML = data.map(l => `
+        <div class="item-box">
+          <strong>${escapeHtml(l.full_name || 'محامي')}</strong>
+          <p style="margin:3px 0 0;">${escapeHtml(l.bar_degree || 'محامي مقيد')} ${l.address ? '— ' + escapeHtml(l.address) : ''}</p>
+        </div>
+      `).join('');
+    }
+
+    async function refreshSessionUI() {
+      const { data: { user } } = await sb.auth.getUser();
+      if (!user) return;
+      document.getElementById('authForms').classList.add('hidden');
+      document.getElementById('signedInBox').classList.remove('hidden');
+      document.getElementById('signedInInfo').textContent = 'مسجّل الدخول: ' + user.email;
+    }
+
+    async function loginUser() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return notify('فشل الدخول: ' + error.message, 'err');
+      notify('تم تسجيل الدخول.', 'ok');
+      await refreshSessionUI();
+    }
+
+    async function registerUser() {
+      const role = document.getElementById('regRole').value;
+      const full_name = document.getElementById('regName').value.trim();
+      const phone = document.getElementById('regPhone').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const password = document.getElementById('regPassword').value;
+      if (!full_name || !phone || !email || !password) return notify('أكمل جميع الحقول.', 'err');
+
+      const { data, error } = await sb.auth.signUp({ email, password });
+      if (error) return notify('تعذّر إنشاء الحساب: ' + error.message, 'err');
+      if (data.user) {
+        await sb.from('profiles').insert({
+          id: data.user.id, role, full_name, phone, email, approved: role === 'client'
+        });
+      }
+      notify('تم إنشاء الحساب. ' + (role === 'lawyer' ? 'سيظهر بعد اعتماد المالك.' : ''), 'ok');
+    }
+
+    async function ownerSignIn() {
+      const email = document.getElementById('ownerEmail').value.trim();
+      const password = document.getElementById('ownerPassword').value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return notify('فشل دخول الخزنة: ' + error.message, 'err');
+      await verifyOwner();
+    }
+
+    async function verifyOwner() {
+      const { data: { user } } = await sb.auth.getUser();
+      if (!user) return;
+      const { data: profile, error } = await sb.from('profiles').select('*').eq('id', user.id).single();
+      if (error || !profile || profile.role !== 'owner') {
+        return notify('هذا الحساب لا يملك صلاحية owner في جدول profiles.', 'err');
+      }
+      document.getElementById('vaultGate').classList.add('hidden');
+      document.getElementById('vaultPanel').classList.remove('hidden');
+      document.getElementById('ownerMeta').textContent = `${profile.full_name || 'المالك'} — ${user.email}`;
+      await loadVaultAll();
+    }
+
+    async function loadVaultAll() {
+      const [{ data: lawyers }, { data: payments }, { data: prices }] = await Promise.all([
+        sb.from('profiles').select('*').eq('role', 'lawyer').order('created_at', { ascending: false }),
+        sb.from('consultations').select('*').order('created_at', { ascending: false }),
+        sb.from('service_prices').select('*').order('domain_name')
+      ]);
+
+      document.getElementById('statLawyers').textContent = (lawyers || []).length;
+      document.getElementById('statPayments').textContent = (payments || []).length;
+      document.getElementById('statPrices').textContent = (prices || []).length;
+
+      document.getElementById('vaultLawyersList').innerHTML = (lawyers && lawyers.length)
+        ? lawyers.map(l => `
+            <div class="item-box">
+              <strong>${escapeHtml(l.full_name || '')}</strong> — ${l.approved ? 'معتمد' : 'قيد المراجعة'}
+              <p style="margin:3px 0 0;">${escapeHtml(l.email || '')} | ${escapeHtml(l.phone || '')}</p>
+              <div class="actions">
+                <button class="btn ok sm" onclick="setLawyerApproval('${escapeAttr(l.id)}', true)">اعتماد</button>
+                <button class="btn err sm" onclick="setLawyerApproval('${escapeAttr(l.id)}', false)">تعليق</button>
+              </div>
+            </div>
+          `).join('')
+        : '<p>لا يوجد محامون مسجلون حالياً.</p>';
+
+      document.getElementById('vaultPaymentsList').innerHTML = (payments && payments.length)
+        ? payments.map(p => `
+            <div class="item-box">
+              <strong>${escapeHtml(p.service_name || '')}</strong> — ${Number(p.amount || 0)} ج.م (${escapeHtml(p.payment_status || '')})
+              <p style="margin:3px 0 0;">واتساب: ${escapeHtml(p.client_whatsapp || '')} ${p.session_code ? '| الكود: ' + escapeHtml(p.session_code) : ''}</p>
+              <div class="actions">
+                <button class="btn ok sm" onclick="confirmPayment('${escapeAttr(p.id)}', 'confirmed')">تأكيد وتوليد كود</button>
+                <button class="btn err sm" onclick="confirmPayment('${escapeAttr(p.id)}', 'rejected')">رفض</button>
+                ${p.session_code ? `<button class="btn wa sm" onclick="sendWhatsApp('${escapeAttr(p.service_name)}','${escapeAttr(p.session_code)}','${escapeAttr(p.client_whatsapp)}')">واتساب</button>` : ''}
+              </div>
+            </div>
+          `).join('')
+        : '<p>لا توجد طلبات دفع حالياً.</p>';
+
+      document.getElementById('vaultPricesList').innerHTML = (prices && prices.length)
+        ? prices.map(s => `
+            <div class="item-box">
+              <strong>${escapeHtml(s.service_name)}</strong> (${escapeHtml(s.id)}) — ${Number(s.price)} ج.م
+              <p style="margin:3px 0 0;">${escapeHtml(s.domain_name || '')}</p>
+            </div>
+          `).join('')
+        : '<p>لا توجد أسعار محفوظة بعد.</p>';
+    }
+
+    async function setLawyerApproval(id, approved) {
+      const { error } = await sb.from('profiles').update({ approved }).eq('id', id);
+      if (error) return notify(error.message, 'err');
+      notify(approved ? 'تم اعتماد المحامي.' : 'تم تعليق المحامي.', 'ok');
+      await loadVaultAll();
+    }
+
+    async function confirmPayment(id, status) {
+      const patch = { payment_status: status };
+      if (status === 'confirmed') patch.session_code = String(Math.floor(100000 + Math.random() * 900000));
+      const { error } = await sb.from('consultations').update(patch).eq('id', id);
+      if (error) return notify(error.message, 'err');
+      notify(status === 'confirmed' ? 'تم التأكيد. كود الجلسة: ' + patch.session_code : 'تم رفض الطلب.', 'ok');
+      await loadVaultAll();
+    }
+
+    async function saveServicePrice() {
+      const id = document.getElementById('pId').value.trim();
+      const domain_name = document.getElementById('pDomain').value.trim();
+      const service_name = document.getElementById('pName').value.trim();
+      const price = Number(document.getElementById('pPrice').value);
+      if (!id || !domain_name || !service_name || isNaN(price)) return notify('أكمل بيانات الخدمة والسعر.', 'err');
+      const { error } = await sb.from('service_prices').upsert({ id, domain_name, service_name, price });
+      if (error) return notify(error.message, 'err');
+      notify('تم حفظ السعر بنجاح.', 'ok');
+      await loadVaultAll();
+    }
+
+    function sendWhatsApp(serviceName, code, phone) {
+      const digits = String(phone || '').replace(/\D/g, '');
+      const text = `أهلاً بك في منصة أستشيرني.
+تم تأكيد سداد: ${serviceName}
+كود الجلسة: ${code}`;
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).catch(() => {});
+      const target = digits ? (digits.startsWith('0') ? '2' + digits : digits) : '';
+      window.open(`https://wa.me/${target}?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
+    async function signOutAll() {
+      await sb.auth.signOut();
+      window.location.reload();
+    }
+
+    function escapeHtml(v) {
+      return String(v ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+    function escapeAttr(v) { return escapeHtml(v).replace(/`/g, ''); }
+
+    async function boot() {
+      if (isVault) {
+        document.getElementById('modeLabel').textContent = 'خزنة المالك السرية';
+        document.getElementById('publicApp').classList.add('hidden');
+        document.getElementById('vaultApp').classList.remove('hidden');
+        await verifyOwner();
+      } else {
+        await loadServices();
+        await loadLawyers();
+        await refreshSessionUI();
+      }
+      bindRealtime();
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    boot();
+  </script>
+</body>
+</html>
