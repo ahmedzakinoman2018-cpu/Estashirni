@@ -1,10 +1,1 @@
-{
-  "name": "أستشيرني — استشارات قانونية",
-  "short_name": "أستشيرني",
-  "start_url": "./index.html",
-  "display": "standalone",
-  "background_color": "#18100b",
-  "theme_color": "#24170f",
-  "dir": "rtl",
-  "lang": "ar"
-}
+{"name": "استشيرني", "short_name": "استشيرني", "start_url": "./", "scope": "./", "display": "standalone", "lang": "ar", "dir": "rtl", "background_color": "#140C07", "theme_color": "#2C1A12", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}
