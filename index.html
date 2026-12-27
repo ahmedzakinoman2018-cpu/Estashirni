@@ -509,5 +509,58 @@ dialog{max-width:min(560px,92vw);max-height:80vh;background:var(--surface);color
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 document.querySelector('#me').insertAdjacentHTML('beforeend',' <a class="btn" href="privacy.html#delete">حذف الحساب</a>');
 </script>
+<script>
+// إرفاق الملفات
+$('#send').insertAdjacentHTML('afterbegin','<button type="button" id="clip" aria-label="إرفاق ملف">📎</button><input type="file" id="file" hidden accept="image/jpeg,image/png,image/webp,.pdf,.doc,.docx,audio/*">');
+$('#clip').onclick=()=>$('#file').click();
+const baseBubble=bubble;
+bubble=m=>{
+  const fresh=!seen.has(m.id);baseBubble(m);
+  if(!fresh||!m.file_path)return;
+  const b=document.createElement('button');b.type='button';b.textContent='📄 فتح الملف';
+  b.onclick=async()=>{const w=window.open('');const{data}=await sb.storage.from('chat').createSignedUrl(m.file_path,120);data&&w?w.location=data.signedUrl:toast('تعذر فتح الملف')};
+  $('#msgs').lastElementChild.prepend(b);$('#msgs').scrollTop=1e9;
+};
+$('#file').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f||!chat)return;
+  if(!(owner||open_()))return toast('المحادثة غير مفتوحة');
+  if(f.size>10485760)return toast('أقصى حجم للملف 10 ميجا');
+  $('#clip').disabled=true;toast('جاري رفع الملف...');
+  const path=chat.id+'/'+Date.now()+'.'+(f.name.split('.').pop()||'bin').replace(/[^a-z0-9]/gi,'');
+  const up=await sb.storage.from('chat').upload(path,f,{contentType:f.type});
+  const r=up.error?up:await sb.from('messages').insert({chat_id:chat.id,body:f.name.slice(0,200),file_path:path,from_owner:owner}).select().single();
+  r.error?toast('لم يتم إرسال الملف (صور، PDF، Word، صوت)'):bubble(r.data);
+  $('#clip').disabled=false;
+};
+// تحديث الرسائل عند الرجوع للشاشة
+document.addEventListener('visibilitychange',async()=>{
+  if(document.hidden||!chat)return;
+  const a=await sb.from('chats').select('*').eq('id',chat.id).single();if(a.data){chat=a.data;state()}
+  const{data}=await sb.from('messages').select('*').eq('chat_id',chat.id).order('id');(data||[]).forEach(bubble);
+});
+// كود تأكيد الإيميل
+$('#af').insertAdjacentHTML('afterend','<form id="otp" hidden><p>اكتب كود التأكيد اللي وصل على بريدك.</p><input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" placeholder="كود التأكيد" required><button class="gold">تأكيد</button> <button type="button" id="again">إرسال الكود تاني</button></form>');
+let pending='';
+const askCode=()=>{pending=$('#ae').value;$('#otp').hidden=false;$('#code').focus()};
+$('#af').onsubmit=async e=>{
+  e.preventDefault();const up=e.submitter.value==='up';
+  if(up&&!$('#ag').checked)return toast('وافق على اتفاقية الخصوصية أولاً');
+  const c={email:$('#ae').value,password:$('#ap').value};
+  const{data,error}=up?await sb.auth.signUp(c):await sb.auth.signInWithPassword(c);
+  if(error){
+    if(error.code==='email_not_confirmed'){await sb.auth.resend({type:'signup',email:c.email});return askCode()}
+    return toast(up?'تعذر إنشاء الحساب: '+error.message:'الإيميل أو كلمة المرور غير صحيحة');
+  }
+  data.session?refresh():askCode();
+};
+$('#otp').onsubmit=async e=>{
+  e.preventDefault();
+  const{error}=await sb.auth.verifyOtp({email:pending,token:$('#code').value.trim(),type:'signup'});
+  if(error)return toast('الكود غير صحيح أو انتهت صلاحيته');
+  $('#otp').hidden=true;refresh();
+};
+$('#again').onclick=async()=>{const{error}=await sb.auth.resend({type:'signup',email:pending});toast(error?'استنى شوية وحاول تاني':'تم إرسال الكود')};
+</script>
+<style>#clip{flex:none;padding:8px 14px}.b button{display:block;margin-bottom:4px;min-height:38px}#send input#text{min-width:0}</style>
 </body>
 </html>
