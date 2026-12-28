@@ -76,7 +76,7 @@ input:user-invalid{border-color:#c2483d}
         <button class="gold" data-go="specs">استكشف التخصصات</button>
         <button data-go="lawyers">المحامون</button>
       </div>
-      <ol><li>اختر التخصص</li><li>حوّل قيمة الاستشارة</li><li>بعد تأكيد التحويل تبدأ المحادثة</li></ol>
+      
     </div>
     <div class="full"><div class="feat"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 5-3 8-7 9-4-1-7-4-7-9V6zM9 12l2 2 4-4"/></svg></i><h2>خصوصية وسرية</h2><p>محادثتك تظهر لك ولإدارة المنصة فقط.</p></div><div class="feat"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a4 4 0 110 8 4 4 0 010-8zM4 21c1-8 15-8 16 0"/></svg></i><h2>اختيار الخدمة بدقة</h2><p>حدد الفرع والخدمة التي تحتاجها قبل إرسال طلبك.</p></div><div class="feat"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 7h2M13 7h2M9 11h2M13 11h2M11 21v-4h2v4"/></svg></i><h2>16 فرعاً قانونياً</h2><p>من المدني والجنائي حتى الطبي والبحري.</p></div><hr><h2 class="big">اكتشف خدماتنا!</h2><span class="dash"></span><p>تصفح الفروع القانونية واختر الخدمة المناسبة لحالتك.</p><button type="button" class="gold" data-go="specs">اكتشف الخدمات</button></div><div class="full band"><b>16<small>فرعاً قانونياً</small></b><b>ساعة<small>مدة المحادثة</small></b></div><div class="full light"><h2>دعنا نساعدك في قضيتك!</h2><span class="dash"></span><p>تُفتح المحادثة بعد تأكيد الدفع.</p><a class="btn gold" href="tel:01035151634">اتصل بنا</a></div><footer class="full"><h3>استشيرني</h3><div class="stripe"></div><p>منصة قانونية تربطك بمحامين في مصر.</p><h3>خدماتنا</h3><div class="stripe"></div><ul><li><button type="button" data-go="specs">‹ القانون المدني</button></li><li><button type="button" data-go="specs">‹ القانون الجنائي</button></li><li><button type="button" data-go="specs">‹ الشركات والتجاري</button></li><li><button type="button" data-go="specs">‹ الأحوال الشخصية</button></li><li><button type="button" data-go="specs">‹ قانون العمل</button></li><li><button type="button" data-go="specs">‹ العقاري</button></li><li><button type="button" data-go="specs">‹ الملكية الفكرية</button></li></ul><h3>اتصل بنا</h3><div class="stripe"></div><p><a href="tel:01035151634">01035151634</a><br><a href="https://wa.me/201035151634" target="_blank" rel="noopener">واتساب</a><br><a href="privacy.html">سياسة الخصوصية</a></p><hr><p>© 2026 استشيرني</p></footer>
   </section>
@@ -100,6 +100,8 @@ input:user-invalid{border-color:#c2483d}
       </label>
       <p>فودافون كاش: <b dir="ltr">01002062192</b></p>
       <label>اسمك أو رقم هاتفك<input id="who" required></label>
+      <label>تفاصيل الموضوع<textarea id="det" rows="4" maxlength="4000" placeholder="اشرح مشكلتك باختصار"></textarea></label>
+      <label>درجة الأهمية<select id="urg"><option>متوسط</option><option>عاجل</option><option>منخفض</option></select></label>
       <label>رقم مرجع التحويل<input id="ref" required></label>
       <button class="gold">إرسال الطلب على واتساب</button>
       <p>تُفتح المحادثة بعد مراجعة التحويل يدوياً.</p>
@@ -125,7 +127,7 @@ input:user-invalid{border-color:#c2483d}
   <label>صورة البطاقة الشخصية<input type="file" name="id_path" accept="image/jpeg,image/png,image/webp" required></label>
   <label>صورة كارنيه النقابة<input type="file" name="card_path" accept="image/jpeg,image/png,image/webp" required></label>
   <label>صورة شخصية<input type="file" name="photo_path" accept="image/jpeg,image/png,image/webp" required></label>
-  <button class="gold">إرسال للمراجعة</button></form>
+  <label>هتستلم فلوسك على<select name="pay_method"><option>إنستا باي</option><option>فودافون كاش</option><option>أورانج كاش</option><option>اتصالات كاش</option></select></label><input name="pay_account" placeholder="رقم المحفظة أو عنوان إنستا باي" required><p>العميل يحوّل لك مباشرة، وعليك 20% للمنصة.</p><button class="gold">إرسال للمراجعة</button></form>
  <div id="me" hidden><p id="met"></p><button type="button" id="out">تسجيل خروج</button></div>
 </div>
 <dialog id="dlg"><h3>اتفاقية الخصوصية</h3><ol>
@@ -154,6 +156,25 @@ input:user-invalid{border-color:#c2483d}
  </div>
 </section>
 <section id="pick"><div class="card"><button type="button" data-go="specs">رجوع</button><h2>اختر المحامي</h2><p id="pickfor"></p><div id="picklist" aria-live="polite"></div></div></section>
+<section id="orders"><div class="card"><h2>طلباتي</h2><div class="chips" id="tabs"></div><div id="olist" aria-live="polite"></div></div></section>
+<section id="settings">
+ <div class="card prof"><div id="avatar"></div><h2 id="pname">زائر</h2><p id="pmail"></p></div>
+ <div class="card menu">
+  <button type="button" data-go="account">الملف الشخصي وتسجيل الدخول</button>
+  <button type="button" id="wbtn">المحفظة</button><div id="wallet" hidden></div>
+  <label>الإشعارات (والموقع مفتوح)<input type="checkbox" role="switch" id="notif"></label>
+  <label>الوضع الليلي<input type="checkbox" role="switch" id="dark"></label>
+ </div>
+ <div class="card menu">
+  <button type="button" data-go="home">من نحن</button>
+  <button type="button" id="priv">اتفاقية الخصوصية</button>
+  <details class="howto"><summary>كيف تطلب استشارة؟</summary><ol><li>اختر التخصص</li><li>حوّل قيمة الاستشارة</li><li>بعد تأكيد التحويل تبدأ المحادثة</li></ol></details>
+  <a href="https://wa.me/201035151634" target="_blank" rel="noopener">المساعدة والدعم</a>
+  <a href="privacy.html#delete">حذف الحساب</a>
+  <button type="button" id="logout" hidden>تسجيل خروج</button>
+ </div>
+</section>
+<section id="lawyer"><div class="card" id="dues"></div><div class="card"><h2>طلبات العملاء</h2><div id="lreq"></div></div></section>
 </main>
 
 <nav>
@@ -261,12 +282,13 @@ const SV=Object.fromEntries(`القانون المدني|صياغة ومراجع
 الطبي|الخطأ الطبي، التعويض عن الضرر، شكاوى نقابة الأطباء، تراخيص العيادات والمستشفيات، عقود الأطباء، الدفاع عن الطبيب، التقارير الطبية، سرية بيانات المريض
 البحري|عقود النقل البحري، تلف أو فقد البضائع، سندات الشحن، الحجز على السفن، التأمين البحري، حقوق البحارة، التصادم والإنقاذ، منازعات الموانئ
 القانون الدولي|تنفيذ الأحكام الأجنبية، عقود دولية، التحكيم الدولي، زواج الأجانب وطلاقهم، ميراث بعنصر أجنبي، توثيق مستندات للخارج، تسليم المطلوبين، حقوق المصريين بالخارج`.split('\n').map(l=>{const[a,b]=l.split('|');return[a,b.split('، ').concat('خدمة أخرى في هذا الفرع')]}));
+function svPrice(n,x){try{const v=cfg.servicePrices?.[n+' — '+x]||cfg.prices?.[n];return v?v+' ج.م':''}catch(e){return ''}}
 draw=()=>{
   const q=norm($('#search').value.trim());
   $('#list').innerHTML=G[cat].map(n=>{
     const all=!q||norm(n).includes(q), items=SV[n].filter(x=>all||norm(x).includes(q));
     if(!items.length)return '';
-    return '<details class="branch"'+(q?' open':'')+'><summary><b>'+n+'</b><small>'+price(n)+'</small></summary>'+items.map(x=>'<button type="button" class="item" data-spec="'+n+'" data-srv="'+x+'">'+x+'</button>').join('')+'</details>';
+    return '<details class="branch"'+(q?' open':'')+'><summary><b>'+n+'</b><small>'+price(n)+'</small></summary>'+items.map(x=>'<button type="button" class="item" data-spec="'+n+'" data-srv="'+x+'"><span>'+x+'</span><small>'+svPrice(n,x)+'</small></button>').join('')+'</details>';
   }).join('')||'<p>لا توجد نتائج. جرب كلمة أخرى أو اختر «الكل».</p>';
 };
 $('#search').oninput=draw;
@@ -343,7 +365,7 @@ $('#form').onsubmit=async e=>{
   const b=e.submitter;b.disabled=true;
   try{
     await user();
-    const{data,error}=await sb.from('chats').insert({lawyer_id:lawyerId,title:picked,who:$('#who').value,method:$('#method').value,ref:$('#ref').value}).select().single();
+    const{data,error}=await sb.from('chats').insert({details:$('#det').value,urgency:$('#urg').value,lawyer_id:lawyerId,title:picked,who:$('#who').value,method:$('#method').value,ref:$('#ref').value}).select().single();
     if(error)throw error;
     owner=false;$('#ref').value='';openChat(data);
   }catch(x){toast('تعذر حفظ الطلب، هنحولك لواتساب');wa(e)}
@@ -357,9 +379,10 @@ $('#mine').onclick=async()=>{
   const{data}=await sb.from('chats').select('*').eq('client_id',u.id).order('created_at',{ascending:false}).limit(1);
   owner=false;data&&data[0]?openChat(data[0]):toast('لا توجد محادثات بعد');
 };
+function badge(u){return '<i class="urg u'+(u==='عاجل'?1:u==='منخفض'?3:2)+'">'+esc(u||'متوسط')+'</i>'}
 async function list(){
   const{data}=await sb.from('chats').select('*').order('created_at',{ascending:false});
-  $('#chats').innerHTML=(data||[]).map((c,i)=>'<div class="row crow"><span><b>'+esc(c.title)+'</b><br><small>'+esc(c.who)+' · '+esc(c.method)+' · '+esc(c.ref)+' · '+new Date(c.created_at).toLocaleString('ar-EG')+'</small></span><button data-open="'+i+'">فتح الشات</button><button class="gold" data-act="'+c.id+'">تأكيد الدفع (ساعة)</button></div>').join('')||'<p>لا توجد محادثات.</p>';
+  $('#chats').innerHTML=(data||[]).map((c,i)=>'<div class="row crow"><span><b>'+esc(c.title)+'</b> '+badge(c.urgency)+'<br>'+esc(c.details||'')+'<br><small>'+esc(c.who)+' · '+esc(c.method)+' · '+esc(c.ref)+' · '+new Date(c.created_at).toLocaleString('ar-EG')+'</small></span><button data-open="'+i+'">فتح الشات</button><button class="gold" data-act="'+c.id+'">تأكيد الدفع (ساعة)</button></div>').join('')||'<p>لا توجد محادثات.</p>';
   $('#chats').onclick=async e=>{
     const d=e.target.dataset;
     if(d.open)openChat(data[d.open]);
@@ -666,5 +689,393 @@ $('#again').onclick=async()=>{
   toast(error?'استنى شوية وحاول تاني':'تم إرسال الكود');
 };
 </script>
+<script>
+const IC={home:['الرئيسية','M3 11l9-8 9 8v10H3z'],specs:['التخصصات','M4 5h16M4 12h16M4 19h10'],orders:['طلباتي','M6 3h9l4 4v14H6zM9 12h7M9 16h7'],lawyers:['المحامون','M12 4a4 4 0 110 8 4 4 0 010-8zM4 21c1-8 15-8 16 0'],settings:['الإعدادات','M12 9a3 3 0 110 6 3 3 0 010-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2']};
+$('nav').innerHTML=Object.entries(IC).map(([k,[t,d]])=>'<button type="button" data-go="'+k+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'+t+'</button>').join('');
+const TABS=['المعلقة','قيد التنفيذ','المكتملة'];
+let tab=0, mine=[];
+const stage=c=>c.status==='pending'?0:new Date(c.expires_at)>new Date()?1:2;
+function paint(){
+  $('#tabs').innerHTML=TABS.map((t,i)=>'<button type="button" data-tab="'+i+'" aria-pressed="'+(i===tab)+'">'+t+' ('+mine.filter(c=>stage(c)===i).length+')</button>').join('');
+  $('#olist').innerHTML=mine.map((c,i)=>stage(c)===tab?'<button type="button" class="item order" data-order="'+i+'"><span><b>'+esc(c.title)+'</b><br><small>'+new Date(c.created_at).toLocaleDateString('ar-EG')+'</small></span>'+badge(c.urgency)+'</button>':'').join('')||'<p>لا توجد طلبات هنا.</p><button type="button" class="gold" data-go="specs">اطلب استشارة</button>';
+}
+const me=async()=>sb?(await sb.auth.getSession()).data.session?.user:null;
+async function orders(){
+  const u=await me();mine=[];
+  if(u){const{data,error}=await sb.from('chats').select('*').eq('client_id',u.id).order('created_at',{ascending:false});if(error)toast('تعذر تحميل الطلبات');mine=data||[]}
+  paint();
+}
+async function profile(){
+  const u=await me(), real=u&&!u.is_anonymous, name=real?(u.user_metadata.full_name||u.email.split('@')[0]):'زائر';
+  $('#pname').textContent=name;$('#pmail').textContent=real?u.email:'سجل دخولك لحفظ طلباتك';
+  $('#avatar').textContent=name[0];$('#logout').hidden=!real;$('#wallet').hidden=true;
+  $('#dark').checked=document.documentElement.dataset.theme==='dark';
+}
+$('#wbtn').onclick=async()=>{
+  const w=$('#wallet');w.hidden=!w.hidden;if(w.hidden)return;
+  const u=await me();if(!u){w.innerHTML='<p>لا توجد مدفوعات بعد.</p>';return}
+  const l=(await sb.from('lawyers').select('id').eq('id',u.id).maybeSingle()).data;
+  const q=await sb.from('chats').select('amount,status').eq(l?'lawyer_id':'client_id',u.id).eq('status','open');
+  const paid=l?(await sb.from('payouts').select('amount').eq('lawyer_id',u.id)).data||[]:[];
+  const sum=r=>r.reduce((t,x)=>t+Number(x.amount||0),0), total=sum(q.data||[]);
+  w.innerHTML=l?'<p>صافي أرباحك: '+(total*.8).toFixed(2)+' ج.م<br>المحوّل لك: '+sum(paid).toFixed(2)+' ج.م<br>المستحق: '+(total*.8-sum(paid)).toFixed(2)+' ج.م</p>':'<p>إجمالي مدفوعاتك المؤكدة: '+total.toFixed(2)+' ج.م</p>';
+  if(l&&!(q.data||[]).length)w.insertAdjacentHTML('beforeend','<p>لا توجد استشارات مسجلة باسمك بعد.</p>');
+};
+$('#dark').onchange=()=>$('#theme').click();
+$('#priv').onclick=()=>$('#dlg').showModal();
+$('#logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
+$('#notif').checked=mem.get('notif')==='1'&&window.Notification?.permission==='granted';
+$('#notif').onchange=async e=>{
+  if(e.target.checked&&(!window.Notification||await Notification.requestPermission()!=='granted')){e.target.checked=false;toast('الإشعارات غير مسموحة على هذا المتصفح')}
+  mem.set('notif',e.target.checked?'1':'0');
+};
+const plain=bubble;
+bubble=m=>{
+  const fresh=!seen.has(m.id);plain(m);
+  if(fresh&&document.hidden&&m.from_owner!==owner&&$('#notif').checked)navigator.serviceWorker?.ready.then(r=>r.showNotification('استشيرني',{body:'رسالة جديدة',icon:'icon-192.png'}));
+};
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-tab]'), o=e.target.closest('[data-order]');
+  if(t){tab=+t.dataset.tab;paint()}
+  if(o){owner=false;openChat(mine[o.dataset.order])}
+});
+const route=()=>{if(location.hash==='#orders')orders();if(location.hash==='#settings')profile()};
+addEventListener('hashchange',route);route();
+if(['#orders','#settings'].includes(location.hash))dispatchEvent(new HashChangeEvent('hashchange'));
+</script>
+<style>
+nav{grid-template-columns:repeat(5,1fr)}nav button{padding:4px 0;font-size:.68rem}
+.urg{font-style:normal;font-size:.72rem;font-weight:700;padding:2px 10px;border-radius:20px;color:#fff;white-space:nowrap}
+.u1{background:#d9363e}.u2{background:#15803d}.u3{background:#1d6fb8}
+.order{margin-top:10px}
+.prof{text-align:center;background:var(--gold);color:#2C1A12}.prof p,.prof h2{color:#2C1A12;margin:4px}
+#avatar{width:86px;height:86px;margin:0 auto;border-radius:50%;background:var(--head);color:#F0D98A;display:grid;place-items:center;font-size:2rem;font-weight:800}
+.menu>button,.menu>a,.menu>label{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;background:none;border:0;border-bottom:1px solid var(--border);border-radius:0;color:var(--text);text-decoration:none;font:700 .95rem Cairo,sans-serif;text-align:start;padding:8px 0}
+.menu>[hidden]{display:none}
+input[role=switch]{appearance:none;width:48px;min-height:28px;height:28px;margin:0;padding:0;border-radius:20px;background:var(--border);position:relative;cursor:pointer;flex:none}
+input[role=switch]::after{content:'';position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+input[role=switch]:checked{background:var(--gold)}input[role=switch]:checked::after{inset-inline-start:23px}
+</style>
+<script>
+// ترتيب صفحة الدخول
+document.querySelectorAll('#account > .card:not(#auth)').forEach(c=>c.remove());
+$('#bycode').remove();
+const ag=$('#ag').closest('label'), btns=$('#af .row'), go_=btns.querySelector('[value=in]');
+btns.querySelector('[value=up]').remove();
+$('#auth').insertAdjacentHTML('afterbegin','<div class="ahead"><img alt="" width="84" height="84" src="'+$('#logo').src+'"><h2>أهلاً بك في استشيرني</h2><p>اختر نوع حسابك</p></div>');
+document.querySelector('[data-role]').parentElement.className='seg';
+$('#af').insertAdjacentHTML('afterbegin','<div class="modes"><button type="button" data-mode="in">تسجيل الدخول</button><button type="button" data-mode="up">حساب جديد</button></div>');
+$('#af').insertAdjacentHTML('beforeend','<button type="button" class="link" id="forgot">نسيت كلمة المرور؟</button>');
+function mode(m){
+  const up=m==='up';
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));
+  $('#ap2').hidden=!up;$('#ap2').required=up;ag.hidden=!up;$('#forgot').hidden=up;$('#otp').hidden=true;
+  $('#ap').autocomplete=up?'new-password':'current-password';
+  go_.value=m;go_.textContent=up?'إنشاء الحساب':'دخول';
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>mode(b.dataset.mode));
+mode('in');
+// استرجاع كلمة المرور بكود
+$('#forgot').onclick=async()=>{
+  if(!$('#ae').value||!$('#ae').checkValidity())return toast('اكتب بريدك الأول');
+  const{error}=await sb.auth.signInWithOtp({email:$('#ae').value,options:{shouldCreateUser:false}});
+  if(error)return toast('تعذر إرسال الكود. تأكد من الإيميل أو حاول بعد شوية');
+  otpType='email';pending=$('#ae').value;$('#otp').hidden=false;$('#code').focus();
+  toast('بعد الدخول بالكود غيّر كلمة المرور من هنا');
+};
+$('#me').insertAdjacentHTML('beforeend','<form id="pwf"><input id="np" type="password" minlength="6" placeholder="كلمة مرور جديدة" autocomplete="new-password" required><button>تغيير كلمة المرور</button></form>');
+$('#pwf').onsubmit=async e=>{e.preventDefault();const{error}=await sb.auth.updateUser({password:$('#np').value});toast(error?'لم يتم التغيير':'تم تغيير كلمة المرور');if(!error)e.target.reset()};
+if(sb){
+  // إيميل مسجل قبل كده
+  const signUp=sb.auth.signUp.bind(sb.auth);
+  sb.auth.signUp=async c=>{const r=await signUp(c);return r.data?.user?.identities?.length===0?{data:r.data,error:{message:'الإيميل مسجل بالفعل، ادخل من تسجيل الدخول'}}:r};
+  // المحامي يتعرف عليه تلقائياً
+  const show_=refresh;
+  refresh=async()=>{
+    const u=await me();
+    if(u&&!u.is_anonymous&&role!=='lawyer'&&(await sb.from('lawyers').select('id').eq('id',u.id).maybeSingle()).data){
+      role='lawyer';document.querySelectorAll('[data-role]').forEach(x=>x.classList.toggle('gold',x.dataset.role==='lawyer'));
+    }
+    await show_();
+    document.querySelectorAll('.seg,.ahead p').forEach(x=>x.hidden=!!u&&!u.is_anonymous);
+  };
+  refresh();
+}
+// إعادة تحميل شاشة الشات
+const noChat=()=>{if(location.hash==='#chat'&&!chat)location.replace('#orders')};
+addEventListener('hashchange',noChat);noChat();
+</script>
+<style>
+#auth{max-width:440px;margin-inline:auto;border-top:5px solid var(--gold);padding:24px 18px}
+.ahead{text-align:center}.ahead h2{font-size:1.25rem;margin:8px 0 0}.ahead p{margin:0 0 10px}
+.seg,.modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--alt);border-radius:16px}
+.seg button,.modes button{border:0;background:none}
+.modes{margin-bottom:14px;background:none;padding:0;border-bottom:1px solid var(--border);border-radius:0}
+.modes button{border-radius:0;border-bottom:3px solid transparent}.modes [aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+#af input:not([type=checkbox]),#otp input{min-height:52px;margin:0 0 12px}
+#af .row>button,#otp>button.gold{width:100%;min-height:52px}
+.link{display:block;margin:6px auto 0;background:none;border:0;color:var(--muted);text-decoration:underline}
+#pwf{margin-top:16px}#otp{text-align:center}
+</style>
+<style>
+section{scroll-margin-top:220px}
+.seg button.gold{background:var(--gold);color:#2C1A12}
+#mine,body:has(#account.on) #help,body:has(#settings.on) #help{display:none}
+</style>
+<script>
+const com=()=>({limit:200,number:'01002062192',...cfg.commission});
+draw();
+// سعر كل خدمة
+$('#pr').hidden=true;
+$('#sv').insertAdjacentHTML('afterend','<h3>سعر كل خدمة (ج.م)</h3><div id="svp"></div>');
+const names=()=>$('#sv').value.split('\n').map(x=>x.trim()).filter(Boolean);
+function priceRows(){
+  const n=$('#br').value;
+  $('#svp').innerHTML=names().map(x=>'<label class="crow prow">'+esc(x)+'<input type="number" min="0" data-k="'+esc(n+' — '+x)+'" value="'+(cfg.servicePrices?.[n+' — '+x]||'')+'"></label>').join('');
+}
+$('#br').addEventListener('change',priceRows);$('#sv').addEventListener('change',priceRows);
+$('#saveB').onclick=async()=>{
+  cfg.services[$('#br').value]=names();cfg.servicePrices={...cfg.servicePrices};
+  document.querySelectorAll('#svp input').forEach(i=>{+i.value>0?cfg.servicePrices[i.dataset.k]=+i.value:delete cfg.servicePrices[i.dataset.k]});
+  await save();
+};
+// العميل يدفع للمحامي المختار
+const vodafone=$('#form p b')?.closest('p');
+const choose_=choose;
+choose=l=>{
+  if(!l)return toast('اختر محامياً');
+  choose_(l);
+  $('#method').innerHTML='<option>'+esc(l.pay_method)+'</option>';
+  vodafone.innerHTML='حوّل للمحامي على: <b dir="ltr">'+esc(l.pay_account)+'</b>';
+  const[b,x]=picked.split(' — ');const v=svPrice(b,x);$('#price').textContent=v?'قيمة الاستشارة: '+v:'';
+};
+new MutationObserver(()=>{const b=document.querySelector('[data-pick="none"]');if(b)b.remove()}).observe($('#picklist'),{childList:true});
+$('#form button').addEventListener('click',e=>{if(!lawyerId){e.preventDefault();toast('اختر الخدمة والمحامي أولاً');go('specs')}});
+$('#form > p:last-child').textContent='تُفتح المحادثة بعد ما المحامي يأكد استلام التحويل.';
+// رسائلي أنا على الناحية التانية
+let myId=null;
+const openChat_=openChat;
+openChat=async c=>{myId=(await me())?.id;await openChat_(c)};
+const bubble_=bubble;
+bubble=m=>{const fresh=!seen.has(m.id);bubble_(m);if(fresh)$('#msgs').lastElementChild.classList.toggle('me',m.sender===myId)};
+const state_=state;
+state=()=>{state_();if(chat.lawyer_id===myId&&chat.status==='open'&&open_()){$('#text').disabled=$('#send button.gold').disabled=false}};
+// لوحة المحامي
+let reqs=[];
+async function panel(){
+  const u=await me();const l=u&&(await sb.from('lawyers').select('*').eq('id',u.id).maybeSingle()).data;
+  if(!l){$('#dues').innerHTML='<p>سجل دخول بحساب محامي.</p><button type="button" data-go="account">تسجيل الدخول</button>';$('#lreq').innerHTML='';return}
+  const due=Number((await sb.rpc('my_due')).data||0), c=com(), stop=due>=c.limit;
+  $('#dues').innerHTML='<h2>عمولة المنصة (20%)</h2><p>المستحق عليك: <b>'+due.toFixed(2)+' ج.م</b> · الحد '+c.limit+' ج.م</p>'+(stop?'<p class="stop">حسابك موقوف عن استقبال طلبات لحد ما تسدد.</p>':'')+'<p>سدد على <b dir="ltr">'+esc(c.number)+'</b> وابعت صورة التحويل على واتساب.</p>'+(l.approved?'':'<p class="stop">حسابك قيد المراجعة.</p>')+'<form id="payf"><select id="pm">'+'<option>إنستا باي</option><option>فودافون كاش</option><option>أورانج كاش</option><option>اتصالات كاش</option>'+'</select><input id="pa" placeholder="حسابك لاستلام الفلوس" required><button>حفظ وسيلة الاستلام</button></form>';
+  if(l.pay_method)$('#pm').value=l.pay_method;$('#pa').value=l.pay_account||'';
+  $('#payf').onsubmit=async e=>{e.preventDefault();const{error}=await sb.rpc('set_my_pay',{method:$('#pm').value,account:$('#pa').value});toast(error?'لم يتم الحفظ':'تم الحفظ')};
+  reqs=(await sb.from('chats').select('*').eq('lawyer_id',u.id).order('created_at',{ascending:false})).data||[];
+  $('#lreq').innerHTML=reqs.map((r,i)=>'<div class="row crow"><span><b>'+esc(r.title)+'</b> '+badge(r.urgency)+'<br>'+esc(r.details||'')+'<br><small>'+esc(r.who)+' · '+esc(r.method)+' · مرجع '+esc(r.ref)+' · '+(r.amount||'بدون سعر')+'</small></span>'+(r.status==='pending'?'<button type="button" class="gold" data-ok2="'+r.id+'">وصلني المبلغ، افتح الشات</button>':'<button type="button" data-lchat="'+i+'">فتح الشات</button>')+'</div>').join('')||'<p>لا توجد طلبات بعد.</p>';
+}
+$('#lreq').onclick=async e=>{
+  const d=e.target.dataset;
+  if(d.ok2){e.target.disabled=true;const{error}=await sb.rpc('confirm_payment',{chat:d.ok2});toast(error?'لم يتم التأكيد. راجع العمولة المستحقة واعتماد حسابك':'تم فتح المحادثة');panel()}
+  if(d.lchat){owner=false;openChat(reqs[d.lchat])}
+};
+addEventListener('hashchange',()=>{if(location.hash==='#lawyer')panel()});if(location.hash==='#lawyer')panel();
+$('#me').insertAdjacentHTML('afterbegin','<button type="button" class="gold" data-go="lawyer" id="lbtn">لوحة المحامي</button>');
+$('#wbtn').textContent='المحفظة ولوحة المحامي';
+const wallet_=$('#wbtn').onclick;
+$('#wbtn').onclick=async e=>{const u=await me();if(u&&(await sb.from('lawyers').select('id').eq('id',u.id).maybeSingle()).data)return go('lawyer');wallet_(e)};
+// المالك: العمولات
+$('#lr')?.closest('.card').remove();ledger=async()=>{};
+$('#panel').insertAdjacentHTML('beforeend','<div class="card"><h3>عمولات المحامين</h3><div id="coms"></div><label>حد الإيقاف (ج.م)<input id="clim" type="number" min="0"></label><label>رقم استلام العمولة<input id="cnum"></label><button type="button" class="gold" id="csave">حفظ</button></div>');
+async function coms(){
+  $('#clim').value=com().limit;$('#cnum').value=com().number;priceRows();
+  const[a,b,c]=await Promise.all([sb.from('lawyers').select('id,full_name,phone').eq('approved',true),sb.from('chats').select('lawyer_id,amount').eq('status','open'),sb.from('settlements').select('*')]);
+  const sum=(r,id)=>(r||[]).filter(x=>x.lawyer_id===id).reduce((t,x)=>t+Number(x.amount||0),0);
+  $('#coms').innerHTML=(a.data||[]).map(l=>{const due=Math.round((sum(b.data,l.id)*.2-sum(c.data,l.id))*100)/100;return '<div class="row crow"><span><b>'+esc(l.full_name)+'</b><br><small>'+esc(l.phone)+' · عليه '+due+' ج.م</small></span>'+(due>0?'<button type="button" data-got="'+l.id+'" data-due="'+due+'">استلمت</button>':'')+'</div>'}).join('')||'<p>لا يوجد محامون معتمدون.</p>';
+}
+$('#coms').onclick=async e=>{const d=e.target.dataset;if(!d.got)return;e.target.disabled=true;const{error}=await sb.from('settlements').insert({lawyer_id:d.got,amount:+d.due});toast(error?'لم يتم الحفظ':'تم التسجيل');coms()};
+$('#csave').onclick=()=>{cfg.commission={limit:+$('#clim').value||0,number:$('#cnum').value.trim()};save()};
+new MutationObserver(()=>{if(!$('#panel').hidden)coms()}).observe($('#panel'),{attributeFilter:['hidden']});
+if(!$('#panel').hidden)coms();
+// مستندات المحامي جوه التسجيل
+const lf=$('#lf'), lfBtn=lf.querySelector('button.gold');
+$('#otp').after(lf);
+let signing=false;
+const layout=()=>{
+  signing=role==='lawyer'&&go_.value==='up'&&!$('#af').hidden;
+  if(role==='lawyer'&&go_.value==='up'){lf.hidden=false}else if(!$('#af').hidden)lf.hidden=true;
+  lfBtn.hidden=signing;
+};
+document.querySelectorAll('[data-mode],[data-role]').forEach(b=>b.addEventListener('click',()=>setTimeout(layout,300)));
+const submit_=$('#af').onsubmit;
+$('#af').onsubmit=e=>{
+  e.preventDefault();
+  if(role==='lawyer'&&go_.value==='up'&&!lf.reportValidity())return toast('كمّل بيانات المحامي والصور');
+  return submit_(e);
+};
+const refresh_=refresh;
+refresh=async()=>{
+  await refresh_();lfBtn.hidden=false;
+  if(!lf.hidden&&$('#af').hidden&&[...lf.querySelectorAll('input[required]')].every(i=>i.value))lf.requestSubmit(lfBtn);
+};
+</script>
+<style>.prow{display:flex;justify-content:space-between;align-items:center;gap:8px}.prow input{width:100px;margin:0;flex:none}.stop{color:#e5484d;font-weight:700}#lf{margin-top:12px}</style>
+<script>
+const LD=new Map(`سجل دخولك لحفظ طلباتك|Sign in to keep your requests|Connectez-vous pour garder vos demandes
+استشيرني|Istasherni|Istasherni
+المنصة القانونية المتكاملة في مصر|The complete legal platform in Egypt|La plateforme juridique complète en Égypte
+منصة قانونية تربطك بمحامين في مصر، مع مراعاة قانون حماية البيانات 151/2020.|Connecting you with lawyers in Egypt, mindful of Data Protection Law 151/2020.|Vous met en relation avec des avocats en Égypte, dans le respect de la loi 151/2020.
+الرئيسية|Home|Accueil
+التخصصات|Specialties|Spécialités
+طلباتي|My requests|Mes demandes
+المحامون|Lawyers|Avocats
+الإعدادات|Settings|Réglages
+استشارتك القانونية الخاصة مع محامٍ|Your private legal consultation|Votre consultation juridique privée
+اختر تخصصك من بين 16 فرعاً قانونياً، ثم أرسل طلبك وأتمم الدفع.|Choose from 16 legal fields, send your request and pay.|Choisissez parmi 16 domaines, envoyez votre demande et payez.
+استكشف التخصصات|Explore specialties|Voir les spécialités
+خصوصية وسرية|Privacy|Confidentialité
+اختيار الخدمة بدقة|Choose the exact service|Choisissez le bon service
+16 فرعاً قانونياً|16 legal fields|16 domaines juridiques
+اكتشف خدماتنا!|Discover our services!|Découvrez nos services !
+اكتشف الخدمات|Browse services|Voir les services
+اتصل بنا|Contact us|Contactez-nous
+خدماتنا|Our services|Nos services
+الكل|All|Tout
+الأفراد|Individuals|Particuliers
+الأعمال|Business|Entreprises
+جنائي وعام|Criminal & public|Pénal et public
+القانون المدني|Civil law|Droit civil
+القانون الجنائي|Criminal law|Droit pénal
+الشركات والتجاري|Corporate & commercial|Sociétés et commerce
+الأحوال الشخصية|Family law|Droit de la famille
+قانون العمل|Labour law|Droit du travail
+القانون الإداري|Administrative law|Droit administratif
+العقاري|Real estate|Immobilier
+الضرائب|Tax|Fiscalité
+الملكية الفكرية|Intellectual property|Propriété intellectuelle
+البنوك والتمويل|Banking & finance|Banque et finance
+الاستثمار|Investment|Investissement
+الجرائم الإلكترونية|Cybercrime|Cybercriminalité
+الرياضي|Sports law|Droit du sport
+الطبي|Medical law|Droit médical
+البحري|Maritime law|Droit maritime
+القانون الدولي|International law|Droit international
+اختر المحامي|Choose a lawyer|Choisissez un avocat
+رشّح لي محامي|Suggest a lawyer|Proposez-moi un avocat
+رجوع|Back|Retour
+وسيلة الدفع|Payment method|Moyen de paiement
+تفاصيل الموضوع|Case details|Détails du dossier
+درجة الأهمية|Urgency|Urgence
+عاجل|Urgent|Urgent
+متوسط|Medium|Moyenne
+منخفض|Low|Faible
+اسمك أو رقم هاتفك|Your name or phone|Votre nom ou téléphone
+رقم مرجع التحويل|Transfer reference|Référence du virement
+إرسال الطلب|Send request|Envoyer
+اكتب رسالة|Type a message|Écrivez un message
+إرسال|Send|Envoyer
+في انتظار تأكيد الدفع|Awaiting payment confirmation|En attente du paiement
+المعلقة|Pending|En attente
+قيد التنفيذ|In progress|En cours
+المكتملة|Completed|Terminées
+لا توجد طلبات هنا.|No requests here.|Aucune demande ici.
+اطلب استشارة|Request a consultation|Demander une consultation
+زائر|Guest|Invité
+الملف الشخصي|Profile|Profil
+الملف الشخصي وتسجيل الدخول|Sign in / account|Connexion / compte
+المحفظة ولوحة المحامي|Wallet & lawyer panel|Portefeuille et espace avocat
+الإشعارات (والموقع مفتوح)|Notifications (while open)|Notifications (site ouvert)
+الوضع الليلي|Dark mode|Mode sombre
+اللغة|Language|Langue
+من نحن|About us|À propos
+اتفاقية الخصوصية|Privacy agreement|Politique de confidentialité
+المساعدة والدعم|Help & support|Aide
+حذف الحساب|Delete account|Supprimer le compte
+تسجيل خروج|Sign out|Déconnexion
+أهلاً بك في استشيرني|Welcome to Istasherni|Bienvenue sur Istasherni
+اختر نوع حسابك|Choose account type|Type de compte
+موكل|Client|Client
+محامي|Lawyer|Avocat
+تسجيل الدخول|Sign in|Connexion
+حساب جديد|New account|Nouveau compte
+دخول الموكل|Client sign in|Connexion client
+دخول المحامي|Lawyer sign in|Connexion avocat
+البريد الإلكتروني|Email|E-mail
+كلمة المرور (6 أحرف على الأقل)|Password (min. 6)|Mot de passe (6 min.)
+تأكيد كلمة المرور (لإنشاء حساب جديد)|Confirm password|Confirmez le mot de passe
+دخول|Sign in|Se connecter
+إنشاء الحساب|Create account|Créer le compte
+نسيت كلمة المرور؟|Forgot password?|Mot de passe oublié ?
+أوافق على|I accept the|J’accepte la
+بيانات المحامي|Lawyer details|Informations avocat
+بيانات الموكل|Client details|Informations client
+الاسم رباعي|Full name|Nom complet
+الاسم بالكامل|Full name|Nom complet
+رقم الموبايل|Mobile number|Numéro mobile
+العمر|Age|Âge
+درجة القيد|Bar level|Niveau au barreau
+التخصص|Specialty|Spécialité
+رقم القيد بالنقابة|Bar number|Numéro au barreau
+المحافظة وعنوان المكتب|Governorate & office address|Gouvernorat et adresse
+صورة البطاقة الشخصية|National ID photo|Photo de la carte d’identité
+صورة كارنيه النقابة|Bar card photo|Photo de la carte du barreau
+صورة شخصية|Personal photo|Photo personnelle
+إرسال للمراجعة|Submit for review|Envoyer pour vérification
+جدول عام|General|Général
+ابتدائي|Primary court|Première instance
+استئناف|Appeal|Appel
+نقض|Cassation|Cassation
+حفظ|Save|Enregistrer
+لوحة المحامي|Lawyer panel|Espace avocat
+كيف تطلب استشارة؟|How to request a consultation|Comment demander une consultation ?
+اختر التخصص|Choose a specialty|Choisissez une spécialité
+حوّل قيمة الاستشارة|Transfer the fee|Virez les honoraires
+بعد تأكيد التحويل تبدأ المحادثة|Chat starts once payment is confirmed|La discussion commence après confirmation`.split('\n').map(l=>{const[a,e,f]=l.split('|');return[a,{en:e,fr:f}]}));
+let lang=mem.get('lang')||'ar';
+const seenT=new WeakMap();
+function word(t){const k=t.trim(),m=k.match(/^(.*?) (\(\d+\))$/),hit=LD.get(m?m[1]:k);return lang!=='ar'&&hit?t.replace(k,hit[lang]+(m?' '+m[2]:'')):t}
+function put(node,key,get,set){
+  let all=seenT.get(node);if(!all)seenT.set(node,all={});
+  const now=get();if(!all[key]||now!==all[key].out)all[key]={src:now};
+  const out=word(all[key].src);all[key].out=out;if(out!==now)set(out);
+}
+function tr(root){
+  const skip=n=>n.closest('#msgs,script,style,textarea,#avatar');
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  for(let n=root.nodeType===3?root:w.nextNode();n;n=w.nextNode()){
+    const p=n.parentElement;if(!p||skip(p)||!n.nodeValue.trim())continue;
+    if(p.tagName==='OPTION'&&!p.hasAttribute('value'))p.value=p.textContent;
+    put(n,'t',()=>n.nodeValue,v=>n.nodeValue=v);
+  }
+  if(root.querySelectorAll)root.querySelectorAll('[placeholder]').forEach(i=>put(i,'p',()=>i.placeholder,v=>i.placeholder=v));
+}
+const watch=new MutationObserver(ms=>ms.forEach(m=>m.type==='characterData'?tr(m.target):m.addedNodes.forEach(n=>(n.nodeType===1||n.nodeType===3)&&tr(n))));
+function setLang(l){lang=l;mem.set('lang',l);document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';tr(document.body)}
+// الإعدادات: اللغة والوضع
+$('#theme').hidden=true;
+$('#dark').closest('label').insertAdjacentHTML('afterend','<label>اللغة<select id="lang"><option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option></select></label>');
+$('#lang').value=lang;$('#lang').onchange=e=>setLang(e.target.value);
+// الملف الشخصي
+$('#settings .prof').insertAdjacentHTML('afterend','<div class="card" id="myinfo" hidden></div>');
+async function myInfo(){
+  const box=$('#myinfo'),u=await me();box.hidden=!u||u.is_anonymous;if(box.hidden)return;
+  const l=(await sb.from('lawyers').select('*').eq('id',u.id).maybeSingle()).data, m=u.user_metadata||{};
+  const field=(t,n,v,extra='')=>'<label>'+t+'<input name="'+n+'" value="'+esc(v)+'" '+extra+'></label>';
+  box.innerHTML='<h3>الملف الشخصي</h3><p dir="ltr">'+esc(u.email)+'</p><form id="pf">'
+   +(l?'<img id="myphoto" alt="صورة شخصية" hidden>'+[['الاسم رباعي',l.full_name],['العمر',l.age],['درجة القيد',l.level],['التخصص',l.specialty],['رقم القيد بالنقابة',l.bar_no]].map(([t,v])=>'<p><span>'+t+'</span>: <b>'+esc(v)+'</b></p>').join('')
+      +field('رقم الموبايل','phone',l.phone,'type="tel" pattern="01[0-9]{9}" required')+field('المحافظة وعنوان المكتب','gov',l.gov,'required')
+     :field('الاسم بالكامل','full_name',m.full_name,'required')+field('رقم الموبايل','phone',m.phone,'type="tel" pattern="01[0-9]{9}" required'))
+   +'<button class="gold">حفظ</button></form>';
+  $('#pf').onsubmit=async e=>{
+    e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
+    const{error}=l?await sb.rpc('set_my_contact',{p:d.phone,g:d.gov}):await sb.auth.updateUser({data:d});
+    toast(error?'لم يتم الحفظ':'تم الحفظ');
+  };
+  if(l){const{data}=await sb.storage.from('kyc').createSignedUrl(l.photo_path,300);if(data){$('#myphoto').src=data.signedUrl;$('#myphoto').hidden=false}}
+}
+addEventListener('hashchange',()=>{if(location.hash==='#settings')myInfo()});if(location.hash==='#settings')myInfo();
+watch.observe(document.body,{childList:true,subtree:true,characterData:true});
+setLang(lang);
+</script>
+<style>.menu select{width:auto;margin:0}#myphoto{width:90px;height:90px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 10px}</style>
+<style>.howto{border-bottom:1px solid var(--border)}.howto summary{min-height:50px;display:flex;align-items:center;cursor:pointer;font-weight:700}</style>
 </body>
 </html>
