@@ -78,10 +78,7 @@ input:user-invalid{border-color:#c2483d}
       </div>
       <ol><li>اختر التخصص</li><li>حوّل قيمة الاستشارة</li><li>بعد تأكيد التحويل تبدأ المحادثة</li></ol>
     </div>
-    <div class="grid">
-      <div class="card"><h3>خصوصية وسرية</h3><p>بياناتك تخص استشارتك فقط.</p></div>
-      <div class="card"><h3>16 فرعاً قانونياً</h3><p>من المدني والجنائي حتى الطبي والبحري.</p></div>
-    </div>
+    <div class="full"><div class="feat"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 5-3 8-7 9-4-1-7-4-7-9V6zM9 12l2 2 4-4"/></svg></i><h2>خصوصية وسرية</h2><p>محادثتك تظهر لك ولإدارة المنصة فقط.</p></div><div class="feat"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a4 4 0 110 8 4 4 0 010-8zM4 21c1-8 15-8 16 0"/></svg></i><h2>اختيار الخدمة بدقة</h2><p>حدد الفرع والخدمة التي تحتاجها قبل إرسال طلبك.</p></div><div class="feat"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 7h2M13 7h2M9 11h2M13 11h2M11 21v-4h2v4"/></svg></i><h2>16 فرعاً قانونياً</h2><p>من المدني والجنائي حتى الطبي والبحري.</p></div><hr><h2 class="big">اكتشف خدماتنا!</h2><span class="dash"></span><p>تصفح الفروع القانونية واختر الخدمة المناسبة لحالتك.</p><button type="button" class="gold" data-go="specs">اكتشف الخدمات</button></div><div class="full band"><b>16<small>فرعاً قانونياً</small></b><b>ساعة<small>مدة المحادثة</small></b></div><div class="full light"><h2>دعنا نساعدك في قضيتك!</h2><span class="dash"></span><p>تُفتح المحادثة بعد تأكيد الدفع.</p><a class="btn gold" href="tel:01035151634">اتصل بنا</a></div><footer class="full"><h3>استشيرني</h3><div class="stripe"></div><p>منصة قانونية تربطك بمحامين في مصر.</p><h3>خدماتنا</h3><div class="stripe"></div><ul><li><button type="button" data-go="specs">‹ القانون المدني</button></li><li><button type="button" data-go="specs">‹ القانون الجنائي</button></li><li><button type="button" data-go="specs">‹ الشركات والتجاري</button></li><li><button type="button" data-go="specs">‹ الأحوال الشخصية</button></li><li><button type="button" data-go="specs">‹ قانون العمل</button></li><li><button type="button" data-go="specs">‹ العقاري</button></li><li><button type="button" data-go="specs">‹ الملكية الفكرية</button></li></ul><h3>اتصل بنا</h3><div class="stripe"></div><p><a href="tel:01035151634">01035151634</a><br><a href="https://wa.me/201035151634" target="_blank" rel="noopener">واتساب</a><br><a href="privacy.html">سياسة الخصوصية</a></p><hr><p>© 2026 استشيرني</p></footer>
   </section>
 
   <section id="specs">
@@ -156,6 +153,7 @@ input:user-invalid{border-color:#c2483d}
   <div class="card"><h3>الإعلانات</h3><p>كل إعلان في سطر، ولو له رابط: النص | https://...</p><textarea id="ads" rows="4"></textarea><button class="gold" id="saveA">نشر</button></div>
  </div>
 </section>
+<section id="pick"><div class="card"><button type="button" data-go="specs">رجوع</button><h2>اختر المحامي</h2><p id="pickfor"></p><div id="picklist" aria-live="polite"></div></div></section>
 </main>
 
 <nav>
@@ -243,7 +241,7 @@ $('#who').oninput=e=>mem.set('who',e.target.value);
 $('#who').autocomplete='name';
 
 // زر المساعدة
-document.body.insertAdjacentHTML('beforeend','<a id="help" class="btn" target="_blank" rel="noopener" href="https://wa.me/201035151634">مساعدة</a>');
+document.body.insertAdjacentHTML('beforeend','<a id="help" class="btn" target="_blank" rel="noopener" href="https://wa.me/201035151634" aria-label="واتساب">مساعدة</a>');
 draw(); view();
 </script>
 <script>
@@ -345,7 +343,7 @@ $('#form').onsubmit=async e=>{
   const b=e.submitter;b.disabled=true;
   try{
     await user();
-    const{data,error}=await sb.from('chats').insert({title:picked,who:$('#who').value,method:$('#method').value,ref:$('#ref').value}).select().single();
+    const{data,error}=await sb.from('chats').insert({lawyer_id:lawyerId,title:picked,who:$('#who').value,method:$('#method').value,ref:$('#ref').value}).select().single();
     if(error)throw error;
     owner=false;$('#ref').value='';openChat(data);
   }catch(x){toast('تعذر حفظ الطلب، هنحولك لواتساب');wa(e)}
@@ -562,5 +560,111 @@ $('#otp').onsubmit=async e=>{
 $('#again').onclick=async()=>{const{error}=await sb.auth.resend({type:'signup',email:pending});toast(error?'استنى شوية وحاول تاني':'تم إرسال الكود')};
 </script>
 <style>#clip{flex:none;padding:8px 14px}.b button{display:block;margin-bottom:4px;min-height:38px}#send input#text{min-width:0}</style>
+<script>
+$('#panel').insertAdjacentHTML('beforeend','<div class="card"><h3>حسابات المحامين (بعد خصم 20%)</h3><button type="button" id="lr">تحديث</button><div id="ledger"></div></div>');
+async function ledger(){
+  const[a,b,c]=await Promise.all([sb.from('lawyers').select('id,full_name').eq('approved',true),sb.from('chats').select('id,title,amount,lawyer_id,created_at').eq('status','open').order('created_at',{ascending:false}),sb.from('payouts').select('*')]);
+  if(a.error||b.error||c.error)return toast('تعذر تحميل الحسابات');
+  const sum=r=>r.reduce((t,x)=>t+Number(x.amount||0),0), money=n=>n.toFixed(2)+' ج.م';
+  const totals=a.data.map(l=>{
+    const mine=b.data.filter(x=>x.lawyer_id===l.id), net=Math.round(sum(mine)*80)/100, due=Math.round((net-sum(c.data.filter(x=>x.lawyer_id===l.id)))*100)/100;
+    return '<div class="row crow"><span><b>'+esc(l.full_name)+'</b><br><small>'+mine.length+' استشارة · صافي '+money(net)+' · المستحق '+money(due)+'</small></span>'+(due>0?'<button type="button" data-pay="'+l.id+'" data-due="'+due+'">تم التحويل</button>':'')+'</div>';
+  }).join('')||'<p>لا يوجد محامون معتمدون بعد.</p>';
+  const opts=a.data.map(l=>'<option value="'+l.id+'">'+esc(l.full_name)+'</option>').join('');
+  const free=b.data.filter(x=>!x.lawyer_id).map(x=>'<label class="crow">'+esc(x.title)+' · '+(x.amount?money(Number(x.amount)):'بدون سعر')+'<select data-chat="'+x.id+'"><option value="">اختر المحامي</option>'+opts+'</select></label>').join('');
+  $('#ledger').innerHTML=totals+(free?'<h3>استشارات بدون محامي</h3>'+free:'');
+}
+$('#lr').onclick=ledger;
+$('#ledger').onchange=async e=>{
+  if(!e.target.dataset.chat||!e.target.value)return;
+  const{error}=await sb.from('chats').update({lawyer_id:e.target.value}).eq('id',e.target.dataset.chat);
+  error?toast('لم يتم الحفظ'):ledger();
+};
+$('#ledger').onclick=async e=>{
+  const b=e.target.closest('[data-pay]');if(!b)return;
+  if(b.textContent!=='اضغط مرة تانية للتأكيد'){b.textContent='اضغط مرة تانية للتأكيد';return}
+  b.disabled=true;
+  const{error}=await sb.from('payouts').insert({lawyer_id:b.dataset.pay,amount:+b.dataset.due});
+  error?toast('لم يتم الحفظ'):ledger();
+};
+new MutationObserver(()=>{if(!$('#panel').hidden)ledger()}).observe($('#panel'),{attributeFilter:['hidden']});
+if(!$('#panel').hidden)ledger();
+</script>
+<style>
+.full{margin-inline:calc(50% - 50vw);padding:36px 24px;text-align:center}
+.full h2,.full h3{color:var(--gold)}
+.feat{margin-bottom:44px}
+.feat i{display:grid;place-items:center;width:110px;height:110px;margin:0 auto 14px;border-radius:50%;background:#fff;box-shadow:0 0 22px rgba(212,175,55,.45)}
+.feat svg{width:46px;height:46px;fill:none;stroke:#A67F1B;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.full hr{border:0;border-top:1px solid var(--gold);margin:30px 0}
+.big{font-size:2.2rem}.dash{display:block;width:66px;height:6px;background:var(--gold);margin:12px auto}
+.band{display:grid;grid-template-columns:1fr 1fr;background:var(--gold);color:#2C1A12}
+.band b{font-size:2rem}.band small{display:block;font-size:.9rem}
+.light{background:#FDF8F2;color:#2C1A12}.light h2{color:#8a6a14}.light p{color:#6E5241}
+footer.full{background:var(--head);color:#eadfc9;text-align:start;border-top:6px solid var(--gold)}
+footer p{color:#eadfc9}footer a{color:#F0D98A}
+footer ul{list-style:none;padding:0}footer li button{background:none;border:0;color:#eadfc9;min-height:38px;padding:0}
+.stripe{height:22px;margin:6px 0 12px;background:repeating-linear-gradient(120deg,transparent 0 9px,rgba(212,175,55,.35) 9px 11px)}
+#help{width:58px;height:58px;padding:0;border-radius:18px;font-size:0;display:grid;place-items:center}
+#help::before{content:'✆';font-size:30px}
+#chat.on~#help,body:has(#chat.on) #help{display:none}
+</style>
+<script>
+let lawyerId=null, pickRows=[], base='';
+const card=(l,i)=>'<button type="button" class="item" data-pick="'+i+'"><span><b>'+esc(l.full_name)+'</b><br><small>'+esc(l.level)+' · '+esc(l.specialty)+'</small></span><span>اختيار</span></button>';
+function choose(l){
+  lawyerId=l?l.id:null;picked=base;
+  $('#chosen').textContent=base+(l?' — مع '+l.full_name:'');go('pay');
+}
+document.addEventListener('click',async e=>{
+  const s=e.target.closest('[data-srv]');
+  if(s){
+    base=s.dataset.spec+' — '+s.dataset.srv;picked=base;lawyerId=null;pickRows=[];
+    $('#pickfor').textContent=base;$('#picklist').innerHTML='<p>جاري التحميل...</p>';go('pick');
+    const asked=base;
+    const{data,error}=await sb.from('public_lawyers').select('*').eq('specialty',s.dataset.spec);
+    if(asked!==base)return;
+    pickRows=data||[];
+    $('#picklist').innerHTML=pickRows.length
+      ?'<button type="button" class="gold" data-pick="any">رشّح لي محامي</button>'+pickRows.map(card).join('')
+      :'<p>'+(error?'تعذر تحميل المحامين.':'لا يوجد محامون معتمدون في هذا الفرع حالياً.')+'</p><button type="button" class="gold" data-pick="none">أكمل الطلب وسنرشح لك محامياً</button>';
+    return;
+  }
+  const p=e.target.closest('[data-pick]');if(!p)return;
+  const k=p.dataset.pick;
+  choose(k==='none'?null:k==='any'?pickRows[Math.floor(Math.random()*pickRows.length)]:pickRows[k]);
+});
+if(sb)sb.from('public_lawyers').select('*').then(({data})=>{
+  if(data&&data.length)$('#lawyers .card').innerHTML='<h2>المحامون</h2>'+data.map(l=>'<p><b>'+esc(l.full_name)+'</b><br>'+esc(l.level)+' · '+esc(l.specialty)+'</p>').join('')+'<button type="button" class="gold" data-go="specs">اختر تخصصاً</button>';
+});
+</script>
+<style>#picklist .item{margin-top:8px}</style>
+<script>
+$('#ap').insertAdjacentHTML('afterend','<input id="ap2" type="password" placeholder="تأكيد كلمة المرور (لإنشاء حساب جديد)" autocomplete="new-password" aria-label="تأكيد كلمة المرور">');
+const passSubmit=$('#af').onsubmit;
+let otpType='signup';
+$('#af').onsubmit=e=>{
+  e.preventDefault();otpType='signup';
+  if(e.submitter.value==='up'&&$('#ap').value!==$('#ap2').value)return toast('كلمتا المرور غير متطابقتين');
+  return passSubmit(e);
+};
+$('#af').insertAdjacentHTML('beforeend','<button type="button" id="bycode">دخول بكود على الإيميل</button>');
+$('#bycode').onclick=async()=>{
+  if(!$('#ae').checkValidity()||!$('#ae').value)return toast('اكتب بريدك الأول');
+  const{error}=await sb.auth.signInWithOtp({email:$('#ae').value,options:{shouldCreateUser:false}});
+  if(error)return toast('تعذر إرسال الكود. تأكد إن الإيميل مسجل أو حاول بعد شوية');
+  otpType='email';pending=$('#ae').value;$('#otp').hidden=false;$('#code').focus();
+};
+$('#otp').onsubmit=async e=>{
+  e.preventDefault();
+  const{error}=await sb.auth.verifyOtp({email:pending,token:$('#code').value.trim(),type:otpType});
+  if(error)return toast('الكود غير صحيح أو انتهت صلاحيته');
+  $('#otp').hidden=true;refresh();
+};
+$('#again').onclick=async()=>{
+  const{error}=otpType==='signup'?await sb.auth.resend({type:'signup',email:pending}):await sb.auth.signInWithOtp({email:pending,options:{shouldCreateUser:false}});
+  toast(error?'استنى شوية وحاول تاني':'تم إرسال الكود');
+};
+</script>
 </body>
 </html>
