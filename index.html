@@ -379,7 +379,7 @@ $('#form').onsubmit=async e=>{
   const b=e.submitter;b.disabled=true;
   try{
     await user();
-    const{data,error}=await sb.from('chats').insert({details:$('#det').value,urgency:$('#urg').value,lawyer_id:lawyerId,title:picked,who:$('#who').value,method:$('#method').value,ref:$('#ref').value}).select().single();
+    const{data,error}=await sb.from('chats').insert({details:$('#det').value,urgency:$('#urg').value,lawyer_id:lawyerId,title:picked,who:$('#who').value,method:$('#method').value,ref:$('#ref').value,voucher:$('#vch').value.trim()||null,referrer:mem.get('refby')||null}).select().single();
     if(error)throw error;
     owner=false;$('#ref').value='';openChat(data);
   }catch(x){toast('تعذر حفظ الطلب، هنحولك لواتساب');wa(e)}
@@ -523,7 +523,7 @@ $('#out').onclick=async()=>{await sb.auth.signOut();location.reload()};
 $('#panel').insertAdjacentHTML('afterbegin','<div class="card"><h3>طلبات المحامين</h3><div id="lws"></div></div>');
 async function lawyersList(){
   const{data}=await sb.from('lawyers').select('*').order('approved');
-  $('#lws').innerHTML=(data||[]).map((l,i)=>'<div class="row crow"><span><b>'+esc(l.full_name)+'</b><br><small>'+[l.age+' سنة',l.level,l.specialty,l.bar_no,l.gov,l.phone].map(esc).join(' · ')+'<br>'+esc(l.pay_account)+'</small><br><b>نبذة:</b> '+esc(l.bio||'—')+'<br><b>الأعمال:</b> '+esc(l.works||'—')+'</span>'+[['id_path','البطاقة'],['card_path','الكارنيه'],['photo_path','الصورة'],['cv_path','CV'],['nda_path','التعهد']].map(([k,t])=>'<button data-doc="'+esc(l[k])+'">'+t+'</button>').join('')+(l.approved?'<b>معتمد</b>':'<button class="gold" data-ok="'+i+'">اعتماد</button>')+'</div>').join('')||'<p>لا توجد طلبات.</p>';
+  $('#lws').innerHTML=(data||[]).map((l,i)=>'<div class="row crow"><span><b>'+esc(l.full_name)+'</b><br><small>'+[l.age+' سنة',l.level,l.specialty,l.bar_no,l.gov,l.phone].map(esc).join(' · ')+'<br>'+esc(l.pay_account)+'</small><br><b>نبذة:</b> '+esc(l.bio||'—')+'<br><b>الأعمال:</b> '+esc(l.works||'—')+'</span>'+[['id_path','البطاقة'],['card_path','الكارنيه'],['photo_path','الصورة'],['cv_path','CV'],['nda_path','الإقرار']].map(([k,t])=>'<button data-doc="'+esc(l[k])+'">'+t+'</button>').join('')+(l.approved?'<b>معتمد</b>':'<button class="gold" data-ok="'+i+'">اعتماد</button>')+'</div>').join('')||'<p>لا توجد طلبات.</p>';
   $('#lws').onclick=async e=>{
     const d=e.target.dataset;
     if(d.doc){const w=window.open('');const{data:r}=await sb.storage.from('kyc').createSignedUrl(d.doc,60);r&&w?w.location=r.signedUrl:toast('تعذر فتح الصورة')}
@@ -880,7 +880,7 @@ async function panel(){
   const u=await me();const l=u&&(await sb.from('lawyers').select('*').eq('id',u.id).maybeSingle()).data;
   if(!l){$('#dues').innerHTML='<p>سجل دخول بحساب محامي.</p><button type="button" data-go="account">تسجيل الدخول</button>';$('#lreq').innerHTML='';return}
   const due=Number((await sb.rpc('my_due')).data||0), c=com(), stop=due>=c.limit;
-  $('#dues').innerHTML='<h2>عمولة المنصة (20%)</h2><p>المستحق عليك: <b>'+due.toFixed(2)+' ج.م</b> · الحد '+c.limit+' ج.م</p>'+(stop?'<p class="stop">حسابك موقوف عن استقبال طلبات لحد ما تسدد.</p>':'')+'<p>سدد على <b dir="ltr">'+esc(c.number)+'</b> وابعت صورة التحويل على واتساب.</p>'+(l.approved?'':'<p class="stop">حسابك قيد المراجعة.</p>')+'<form id="payf"><select id="pm">'+'<option>إنستا باي</option><option>فودافون كاش</option><option>أورانج كاش</option><option>اتصالات كاش</option>'+'</select><input id="pa" placeholder="حسابك لاستلام الفلوس" required><button>حفظ وسيلة الاستلام</button></form>';
+  $('#dues').innerHTML='<h2>عمولة المنصة</h2><p>المستحق عليك: <b>'+due.toFixed(2)+' ج.م</b> · الحد '+c.limit+' ج.م</p>'+(stop?'<p class="stop">حسابك موقوف عن استقبال طلبات لحد ما تسدد.</p>':'')+'<p>سدد على <b dir="ltr">'+esc(c.number)+'</b> وابعت صورة التحويل على واتساب.</p>'+(l.approved?'':'<p class="stop">حسابك قيد المراجعة.</p>')+'<form id="payf"><select id="pm">'+'<option>إنستا باي</option><option>فودافون كاش</option><option>أورانج كاش</option><option>اتصالات كاش</option>'+'</select><input id="pa" placeholder="حسابك لاستلام الفلوس" required><button>حفظ وسيلة الاستلام</button></form>';
   if(l.pay_method)$('#pm').value=l.pay_method;$('#pa').value=l.pay_account||'';
   $('#payf').onsubmit=async e=>{e.preventDefault();const{error}=await sb.rpc('set_my_pay',{method:$('#pm').value,account:$('#pa').value});toast(error?'لم يتم الحفظ':'تم الحفظ')};
   reqs=(await sb.from('chats').select('*').eq('lawyer_id',u.id).order('created_at',{ascending:false})).data||[];
@@ -1375,8 +1375,233 @@ $('#gdl').onclick=async()=>{
 </script>
 <style>#ged{width:min(640px,96vw)}#ged textarea{font-size:15px;line-height:1.9}</style>
 <script>
+`دعاوى جنائية وجنح|صحيفة جنحة مباشرة|بناءً على طلب المدعي بالحق المدني ......\\nأعلنت: المتهم ...... ، والسيد وكيل النيابة بصفته.\\nالوقائع: ......\\nوحيث إن الواقعة تشكل جريمة ...... المؤثمة بالمادة ......\\nالطلبات: معاقبة المتهم طبقاً لمادة الاتهام، وإلزامه بتعويض مدني مؤقت ...... جنيه.
+دعاوى إدارية|عريضة دعوى إلغاء قرار إداري|السيد المستشار رئيس محكمة القضاء الإداري\\nمقدمه: ......  ضد: ...... بصفته\\nالقرار المطعون فيه: ...... وتاريخ العلم به ......\\nالتظلم: ......\\nأوجه البطلان: ......\\nالطلبات: وقف التنفيذ، وفي الموضوع إلغاء القرار وما يترتب عليه.
+دعاوى إيجارات|صحيفة طرد لعدم سداد الأجرة|بناءً على طلب المؤجر ......\\nأعلنت المستأجر ......\\nالعين: ......  العقد المؤرخ: ......\\nالمتأخرات: ...... عن المدة من ...... إلى ......\\nالتكليف بالوفاء بتاريخ ......\\nالطلبات: الإخلاء والتسليم وأداء المتأخرات. (تحدد القانون الحاكم للعقد أولاً)
+دعاوى أحوال شخصية|دعوى طلاق للضرر|بناءً على طلب الزوجة ......\\nأعلنت الزوج ......\\nعقد الزواج: ......\\nالضرر: ......\\nالشهود والأدلة: ......\\nالطلبات: التطليق طلقة بائنة للضرر مع حفظ كافة الحقوق.
+دعاوى أحوال شخصية|دعوى رؤية صغير|مقدمها: ......\\nضد: الحاضن ......\\nالصغير: ...... تاريخ الميلاد ......\\nالطلبات: تمكين الطالب من رؤية الصغير أسبوعياً بمكان وزمان تحددهما المحكمة.
+مذكرات ودفوع|دفع ببطلان القبض والتفتيش|ندفع ببطلان القبض والتفتيش وما ترتب عليهما من أدلة للآتي:\\n١- انتفاء حالة التلبس: ......\\n٢- صدوره دون إذن مسبب أو قبل صدور الإذن: ......\\n٣- تجاوز حدود الإذن المكانية أو الشخصية: ......\\nالمستندات المؤيدة: ......\\nالطلب: استبعاد الدليل المستمد من الإجراء الباطل والقضاء بالبراءة.
+مذكرات ودفوع|دفوع شكلية في دعوى مدنية|ندفع قبل التكلم في الموضوع:\\n١- بعدم اختصاص المحكمة ...... لأن ......\\n٢- ببطلان صحيفة الدعوى أو الإعلان لأن ......\\n٣- باعتبار الدعوى كأن لم تكن لأن ......\\n(رتب الدفوع قبل الموضوع حتى لا يسقط الحق فيها)
+مذكرات ودفوع|دفع بعدم القبول وبالتقادم|ندفع بعدم قبول الدعوى لانتفاء الصفة أو المصلحة: ......\\nونتمسك بسقوط الحق بالتقادم: المدة ......، بدايتها ......، ولم يقطعها إجراء.\\nالطلب: ......
+مذكرات ودفوع|مذكرة في جنحة تبديد منقولات|مذكرة بدفاع المتهم ......\\nالدفوع: انتفاء التسليم على سبيل الأمانة: ...... ؛ رد المنقولات أو عرضها: ...... ؛ انتفاء القصد الجنائي: ......\\nالطلب: البراءة ورفض الدعوى المدنية.
+مذكرات ودفوع|مذكرة في إيصال أمانة أو شيك|الدفوع: انتفاء ركن التسليم: ...... ؛ أن الورقة حررت ضماناً: ...... ؛ الطعن بالتزوير على ......\\nالطلب: البراءة، واحتياطياً ندب خبير أبحاث التزييف.
+توكيلات|توكيل إدارة شركة أو تأسيسها (صيغة مقترحة)|أقر أنا ...... بأني وكلت ...... في اتخاذ إجراءات تأسيس ...... أمام الهيئة العامة للاستثمار والسجل التجاري والضرائب، والتوقيع على العقود والطلبات.\\nالموكل: ......
+الأوراق المطلوبة|القانون المدني|أوراق مطلوبة غالباً في القانون المدني:\\n- بطاقة الرقم القومي للموكل\\n- توكيل رسمي للمحامي\\n- أصل العقد\\n- إثبات الملكية\\n- الإنذارات\\n- إيصالات السداد\\n- المراسلات\\nملاحظة: تختلف حسب الدعوى والجهة.
+الأوراق المطلوبة|القانون الجنائي|أوراق مطلوبة غالباً في القانون الجنائي:\\n- بطاقة الرقم القومي للموكل\\n- توكيل رسمي للمحامي\\n- صورة المحضر أو رقمه\\n- أمر الإحالة\\n- التقارير الطبية\\n- أسماء الشهود\\n- أي تسجيلات أو صور\\nملاحظة: تختلف حسب الدعوى والجهة.
+الأوراق المطلوبة|الشركات والتجاري|أوراق مطلوبة غالباً في الشركات والتجاري:\\n- بطاقة الرقم القومي للموكل\\n- توكيل رسمي للمحامي\\n- عقد التأسيس وتعديلاته\\n- السجل التجاري\\n- البطاقة الضريبية\\n- الفواتير والعقود\\nملاحظة: تختلف حسب الدعوى والجهة.
+الأوراق المطلوبة|الأحوال الشخصية|أوراق مطلوبة غالباً في الأحوال الشخصية:\\n- بطاقة الرقم القومي للموكل\\n- توكيل رسمي للمحامي\\n- قسيمة الزواج أو الطلاق\\n- شهادات ميلاد الأولاد\\n- إثبات الدخل\\n- محل الإقامة\\nملاحظة: تختلف حسب الدعوى والجهة.
+الأوراق المطلوبة|قانون العمل|أوراق مطلوبة غالباً في قانون العمل:\\n- بطاقة الرقم القومي للموكل\\n- توكيل رسمي للمحامي\\n- عقد العمل\\n- مفردات المرتب\\n- برنت التأمينات\\n- خطابات الفصل أو الإنذار\\nملاحظة: تختلف حسب الدعوى والجهة.
+الأوراق المطلوبة|القانون الإداري|أوراق مطلوبة غالباً في القانون الإداري:\\n- بطاقة الرقم القومي للموكل\\n- توكيل رسمي للمحامي\\n- القرار المطعون فيه\\n- ما يثبت تاريخ العلم\\n- التظلم وإيصاله\\n- ملف الخدمة\\nملاحظة: تختلف حسب الدعوى والجهة.
+الأوراق المطلوبة|العقاري|أوراق مطلوبة غالباً في العقاري:\\n- بطاقة الرقم القومي للموكل\\n- توكيل رسمي للمحامي\\n- سند الملكية\\n- تسلسل العقود\\n- رخصة البناء\\n- الإيصالات\\n- كشف تحديد مساحي\\nملاحظة: تختلف حسب الدعوى والجهة.
+الأوراق المطلوبة|الضرائب|أوراق مطلوبة غالباً في الضرائب:\\n- بطاقة الرقم القومي للموكل\\n- توكيل رسمي للمحامي\\n- الإخطارات ونماذج التقدير\\n- الإقرارات\\n- الدفاتر والفواتير\\n- الطعون السابقة\\nملاحظة: تختلف حسب الدعوى والجهة.
+الأوراق المطلوبة|الملكية الفكرية|أوراق مطلوبة غالباً في الملكية الفكرية:\\n- بطاقة الرقم القومي للموكل\\n- توكيل رسمي للمحامي\\n- شهادة التسجيل أو طلبه\\n- نماذج العلامة أو العمل\\n- إثبات أسبقية الاستعمال\\n- صور التعدي\\nملاحظة: تختلف حسب الدعوى والجهة.
+الأوراق المطلوبة|البنوك والتمويل|أوراق مطلوبة غالباً في البنوك والتمويل:\\n- بطاقة الرقم القومي للموكل\\n- توكيل رسمي للمحامي\\n- عقد القرض\\n- كشوف الحساب\\n- جدول السداد\\n- الإنذارات\\nملاحظة: تختلف حسب الدعوى والجهة.
+الأوراق المطلوبة|الاستثمار|أوراق مطلوبة غالباً في الاستثمار:\\n- بطاقة الرقم القومي للموكل\\n- توكيل رسمي للمحامي\\n- مستندات الشركة\\n- الموافقات والتراخيص\\n- العقود واتفاقيات المساهمين\\nملاحظة: تختلف حسب الدعوى والجهة.
+الأوراق المطلوبة|الجرائم الإلكترونية|أوراق مطلوبة غالباً في الجرائم الإلكترونية:\\n- بطاقة الرقم القومي للموكل\\n- توكيل رسمي للمحامي\\n- لقطات الشاشة بالتاريخ\\n- روابط الحسابات\\n- الرسائل الأصلية على الجهاز\\n- بيانات البلاغ\\nملاحظة: تختلف حسب الدعوى والجهة.
+الأوراق المطلوبة|الرياضي|أوراق مطلوبة غالباً في الرياضي:\\n- بطاقة الرقم القومي للموكل\\n- توكيل رسمي للمحامي\\n- عقد اللاعب أو المدرب\\n- لائحة النادي أو الاتحاد\\n- المخاطبات\\nملاحظة: تختلف حسب الدعوى والجهة.
+الأوراق المطلوبة|الطبي|أوراق مطلوبة غالباً في الطبي:\\n- بطاقة الرقم القومي للموكل\\n- توكيل رسمي للمحامي\\n- الملف الطبي\\n- الأشعة والتحاليل\\n- إيصالات العلاج\\n- تقرير طبيب آخر\\nملاحظة: تختلف حسب الدعوى والجهة.
+الأوراق المطلوبة|البحري|أوراق مطلوبة غالباً في البحري:\\n- بطاقة الرقم القومي للموكل\\n- توكيل رسمي للمحامي\\n- سند الشحن\\n- مشارطة الإيجار\\n- وثيقة التأمين\\n- محضر المعاينة\\nملاحظة: تختلف حسب الدعوى والجهة.
+الأوراق المطلوبة|القانون الدولي|أوراق مطلوبة غالباً في القانون الدولي:\\n- بطاقة الرقم القومي للموكل\\n- توكيل رسمي للمحامي\\n- العقد وشرط التحكيم\\n- الحكم الأجنبي موثقاً ومترجماً\\n- جوازات السفر\\nملاحظة: تختلف حسب الدعوى والجهة.
+مواعيد ومدد|مواعيد الطعن (راجع النص قبل الاعتماد)|استئناف الأحكام المدنية: ٤٠ يوماً ما لم ينص القانون على غير ذلك (مادة ٢٢٧ مرافعات).\\nالنقض المدني: ٦٠ يوماً.\\nاستئناف أحكام الجنايات: ٤٠ يوماً، وللنائب العام ٦٠ (قانون الإجراءات الجنائية ١٧٤ لسنة ٢٠٢٥).\\nباقي المواعيد الجنائية تغيرت من ١ أكتوبر ٢٠٢٦: راجع القانون الجديد.`.split('\n').forEach(l=>{const[c,t,x]=l.split('|');TPL.push({c,t,x:x.split('\\n').join(String.fromCharCode(10))})});
+// نماذج مبنية على هيكل موحد لكل نوع
+const D='......';
+const SK={
+ s:(t,q)=>`صحيفة ${t}\nمحكمة: ${D}\nإنه في يوم ${D}\nبناءً على طلب: ${D} رقم قومي ${D} ومحله المختار مكتب الأستاذ ${D} المحامي.\nأنا ${D} محضر محكمة ${D} أعلنت: ${D} المقيم ${D}\n\nالوقائع:\n${D}\n\nالأسانيد القانونية:\n${D}\n\nبناءً عليه: أعلنت المعلن إليه بصورة من هذه الصحيفة وكلفته الحضور بجلسة ${D} ليسمع الحكم: ${q}، مع إلزامه المصروفات ومقابل أتعاب المحاماة، مع حفظ كافة الحقوق.`,
+ c:(t,q)=>`${t}\nإنه في يوم ${D} تحرر هذا العقد بين:\nالطرف الأول: ${D} رقم قومي/سجل ${D} ومقيم في ${D}\nالطرف الثاني: ${D} رقم قومي/سجل ${D} ومقيم في ${D}\nتمهيد: ${D} ويعد التمهيد جزءاً من العقد.\nالبند ١ (موضوع العقد): ${D}\nالبند ٢ (أحكام خاصة): ${q}\nالبند ٣ (المقابل وطريقة السداد): ${D}\nالبند ٤ (المدة والتسليم): ${D}\nالبند ٥ (الالتزامات والضمانات): ${D}\nالبند ٦ (الإخلال والفسخ): ${D}\nالبند ٧ (الإخطارات): العناوين المذكورة موطن مختار.\nالبند ٨ (الاختصاص): محاكم ${D} وطبقاً للقانون المصري.\nالطرف الأول: ${D}     الطرف الثاني: ${D}`,
+ r:(t,q)=>`${t}\nالسيد الأستاذ / ${D}\nمقدمه: ${D} المحامي، وكيلاً عن ${D} بموجب توكيل رقم ${D}\nفي: ${D} رقم ${D} لسنة ${D}\n\nالموضوع:\n${D}\n\nلذلك نلتمس: ${q}.\nوتفضلوا بقبول فائق الاحترام.\nمقدمه: ${D}\nالتاريخ: ${D}`,
+ n:(t,q)=>`${t} (على يد محضر)\nإنه في يوم ${D}\nبناءً على طلب: ${D}\nأنا ${D} محضر محكمة ${D} انتقلت وأنذرت: ${D}\n\nالموضوع:\n${D}\n\nلذلك ننبه على المنذر إليه: ${q} خلال ${D}، وإلا اتخذت ضده الإجراءات القانونية، مع حفظ كافة الحقوق.`,
+ w:(t,q)=>`${t} (صيغة مقترحة)\nأقر أنا: ${D} رقم قومي ${D} المقيم ${D}\nبأني وكلت: ${D} رقم قومي ${D}\nفي: ${q}.\nوله في ذلك التوقيع على الطلبات والأوراق واستلامها، فيما لا يجاوز حدود هذا التوكيل.\nحق توكيل الغير: (نعم / لا) ${D}\nالموكل: ${D}     التوقيع: ${D}\nملاحظة: يوثق بالشهر العقاري.`,
+ m:(t,q)=>`${t}\nمحكمة: ${D}   دائرة: ${D}\nمذكرة بدفاع: ${D} (بصفته ${D})\nضد: ${D}\nفي: ${D} رقم ${D} لسنة ${D}  جلسة ${D}\n\nأولاً: الوقائع\n${D}\nثانياً: الدفوع والدفاع\n${q}\n${D}\nثالثاً: المستندات\n${D}\n\nبناءً عليه نلتمس: أصلياً ${D} واحتياطياً ${D}\nوكيل ${D}: ${D}`};
+const BULK=[
+['s','دعاوى مدنية','صحة ونفاذ عقد بيع=بصحة ونفاذ العقد المؤرخ '+D+';فسخ عقد بيع=بفسخ العقد ورد ما دفع والتعويض;بطلان عقد=ببطلان العقد واعتباره كأن لم يكن;تسليم عقار=بتسليم العين خالية;قسمة وفرز=بقسمة المال الشائع وتجنيب حصة الطالب;شفعة=بأحقية الطالب في أخذ العقار بالشفعة;تثبيت ملكية=بتثبيت ملكية الطالب;طرد للغصب=بطرد المعلن إليه للغصب والتسليم;منع تعرض=بمنع تعرضه للطالب في حيازته;استرداد حيازة=برد الحيازة للطالب;رد غير المستحق=برد مبلغ '+D+';بطلان إقرار أو مخالصة=ببطلانها وعدم الاعتداد بها;عدم نفاذ تصرف (بوليصية)=بعدم نفاذ التصرف في حق الطالب;صورية عقد=بصورية العقد;إلزام بتقديم حساب=بتقديم حساب مؤيد بالمستندات;تنفيذ عيني=بإلزامه بتنفيذ التزامه عيناً;ريع=بأداء ريع العين عن المدة '+D+';مقابل استغلال وإزالة=بإزالة التعدي وأداء مقابل الانتفاع;رفع حجز=ببطلان الحجز ورفعه;استشكال في التنفيذ=بقبول الإشكال ووقف تنفيذ الحكم'],
+['s','دعاوى أحوال شخصية','نفقة صغار=بفرض نفقة للصغار بأنواعها;أجر حضانة=بفرض أجر حضانة;أجر مسكن=بفرض أجر مسكن حضانة;مصاريف تعليمية=بإلزامه بالمصروفات التعليمية;متعة=بفرض نفقة متعة;مؤخر صداق=بأداء مؤخر الصداق;قائمة منقولات=برد المنقولات أو أداء قيمتها;إثبات طلاق=بإثبات الطلاق;إثبات زواج=بإثبات الزوجية;إثبات نسب=بإثبات نسب الصغير;ضم حضانة=بضم الصغير لحضانة الطالب;ولاية تعليمية=بإسناد الولاية التعليمية للطالب;اعتراض على إنذار طاعة=بعدم الاعتداد بإنذار الطاعة;حبس لامتناع عن النفقة=بحبس الممتنع عن أداء متجمد النفقة;زيادة نفقة=بزيادة المفروض;تخفيض نفقة=بتخفيض المفروض'],
+['s','دعاوى عمالية وتجارية','تعويض عن فصل تعسفي=بالتعويض ومقابل مهلة الإخطار;مستحقات نهاية الخدمة=بأداء المستحقات;أجور متأخرة=بأداء الأجور المتأخرة;مقابل رصيد إجازات=بأداء مقابل الرصيد;شهادة خبرة=بتسليم شهادة الخبرة ومستندات العامل;حل وتصفية شركة=بحل الشركة وتعيين مصف;محاسبة بين شركاء=بندب خبير وأداء ما يسفر عنه الحساب;منافسة غير مشروعة=بوقف أفعال المنافسة والتعويض;تعدي على علامة تجارية=بوقف التعدي والمصادرة والتعويض;مطالبة بقيمة فواتير=بأداء قيمة الفواتير والفوائد'],
+['s','دعاوى إدارية','تسوية حالة وظيفية=بتسوية حالة الطالب وصرف الفروق;إلغاء جزاء تأديبي=بإلغاء قرار الجزاء;تعويض عن قرار إداري=بالتعويض;إلغاء قرار إزالة=بوقف تنفيذ وإلغاء قرار الإزالة;منازعة عقد إداري=بإلزام الجهة بمستحقات العقد'],
+['c','عقود','عقد بيع نهائي=نقل الملكية والتسجيل;عقد بيع سيارة=بيانات السيارة ورقم الشاسيه والموتور ونقل الترخيص;عقد بيع أرض=المساحة والحدود وسند الملكية;عقد بيع محل بالجدك=المقومات المادية والمعنوية;عقد هبة=الموهوب وشرط التوثيق الرسمي;عقد مقايضة=وصف المالين والفرق;عقد قرض=المبلغ ومواعيد الرد;عقد رهن حيازي=المال المرهون وتسليمه;عقد كفالة=الدين المكفول وحدود الكفالة;عقد وديعة=وصف الوديعة وردها;عقد عارية=الشيء المعار ومدة رده;عقد مقاولة=المواصفات ومدة التنفيذ وغرامة التأخير;عقد توريد=الأصناف والكميات ومواعيد التوريد;عقد خدمات=نطاق الخدمة ومستوى الأداء;عقد استشارات=المخرجات والسرية;عقد وكالة تجارية=المنتجات والنطاق والعمولة;عقد توزيع=المنطقة والحصرية;عقد امتياز تجاري (فرنشايز)=العلامة والرسوم والتدريب;عقد ترخيص علامة=نطاق الترخيص والمقابل;عقد تنازل عن حق مؤلف=الحقوق المتنازل عنها ومدتها ومقابلها;عقد تطوير برمجيات=المواصفات وملكية الكود;اتفاقية عدم إفشاء=تعريف السرية ومدتها والتعويض;اتفاقية شركاء=الحصص والإدارة والتخارج;عقد تنازل عن حصص=عدد الحصص وقيمتها وموافقة الشركاء;عقد إيجار تجاري=النشاط والزيادة السنوية;عقد إيجار أرض زراعية=المساحة والمحصول والمدة;عقد إدارة عقار=صلاحيات المدير وأتعابه;عقد صلح=النزاع والتنازلات المتبادلة وأثره;مشارطة تحكيم=موضوع النزاع وعدد المحكمين ومقره;عقد لاعب رياضي=النادي والمدة والمستحقات;عقد رعاية=الظهور الإعلاني والمقابل;عقد نقل بضائع=البضاعة وميناء الشحن والتفريغ والمسؤولية;مخالصة نهائية=المبلغ المستلم وإبراء الذمة'],
+['r','طلبات ومحاضر','طلب تأجيل=التأجيل للأسباب المبينة;طلب فتح باب المرافعة=إعادة الدعوى للمرافعة;طلب تعجيل من الوقف=تعجيل الدعوى وتحديد جلسة;طلب تجديد من الشطب=تجديد الدعوى من الشطب;طلب صورة تنفيذية=تسليم الصورة التنفيذية;طلب شهادة من الجدول=استخراج شهادة بما تم في الدعوى;أمر أداء=إصدار الأمر بأداء الدين;أمر على عريضة=إصدار الأمر المطلوب;طلب حجز تحفظي=الإذن بتوقيع الحجز التحفظي;تظلم من أمر=قبول التظلم وإلغاء الأمر;طلب إخلاء سبيل=إخلاء سبيل المتهم بأي ضمان;استئناف أمر حبس=إلغاء أمر الحبس;طلب رد مضبوطات=رد المضبوطات لمالكها;تقرير معارضة=قبول المعارضة وإلغاء الحكم الغيابي;طلب وقف تنفيذ عقوبة=وقف التنفيذ;طلب رد اعتبار=رد الاعتبار;تظلم إداري=سحب القرار المتظلم منه;طلب لجنة فض المنازعات=التوصية بالطلبات;طلب تسوية أسرية=إجراء التسوية بمكتب تسوية المنازعات;إعلام وراثة=تحقيق الوفاة والوراثة;طلب وصاية=تعيين وصي على القاصر;طلب طعن ضريبي=قبول الطعن وإلغاء التقدير'],
+['n','إنذارات','إنذار بالوفاء بدين=الوفاء بالمبلغ المستحق;تكليف بالوفاء بالأجرة=سداد الأجرة المتأخرة;إنذار بفسخ عقد=تنفيذ التزامه وإلا عُد العقد محل طلب فسخ;إنذار بعدم التجديد=إخلاء العين بانتهاء المدة;إنذار بتسليم=تسليم المبيع أو العين;إنذار عرض وإيداع=استلام المبلغ المعروض;إنذار بإلغاء توكيل=عدم التعامل بموجب التوكيل الملغى;إنذار طاعة=العودة إلى مسكن الزوجية;إنذار بالكف عن التعرض=الكف عن التعرض;إنذار صاحب عمل=أداء مستحقات العامل'],
+['w','توكيلات','توكيل عام قضايا=الحضور والمرافعة أمام جميع المحاكم والنيابات;توكيل جنائي=الحضور في التحقيقات والمحاكمة في القضية رقم '+D+';توكيل طعن بالنقض=التقرير بالطعن بالنقض وإيداع أسبابه;توكيل صلح وتنازل=الصلح والتنازل في '+D+';توكيل شراء=شراء '+D+' والتوقيع على العقود;توكيل إدارة أملاك=إدارة العقار وتحصيل الأجرة;توكيل سيارة=التعامل بشأن السيارة رقم '+D+';توكيل بنكي=التعامل على الحساب في حدود '+D+';توكيل أحوال شخصية=مباشرة دعاوى الأسرة;توكيل شهر عقاري=تقديم طلبات التسجيل ومتابعتها;توكيل ضرائب=التعامل مع مصلحة الضرائب وتقديم الإقرارات والطعون;توكيل علامة تجارية=تسجيل وتجديد العلامة'],
+['m','مذكرات ودفوع','دفع بعدم الاختصاص=ندفع بعدم اختصاص المحكمة محلياً أو نوعياً أو قيمياً وأسبابه:;دفع ببطلان الإعلان=ندفع ببطلان الإعلان للعيوب الآتية:;دفع بسقوط الخصومة=ندفع بسقوط الخصومة لعدم السير فيها للمدة القانونية:;دفع بعدم جواز نظر الدعوى لسابقة الفصل=ندفع بحجية الحكم السابق لوحدة الخصوم والمحل والسبب:;دفع بانعدام الصفة=ندفع بعدم القبول لرفعها من أو على غير ذي صفة:;دفع بعدم التنفيذ=نتمسك بحقنا في الامتناع عن التنفيذ لإخلال الخصم:;دفع بالقوة القاهرة=استحال التنفيذ لسبب أجنبي هو:;دفع بالوفاء والمقاصة=انقضى الدين بالوفاء أو المقاصة:;دفع ببطلان الاستجواب=ندفع ببطلان الاستجواب والاعتراف المستمد منه:;دفع بانتفاء أركان الجريمة=ندفع بانتفاء الركن المادي والمعنوي:;دفع بشيوع الاتهام=ندفع بشيوع الاتهام وعدم نسبة الفعل للمتهم:;دفع بالدفاع الشرعي=كان المتهم في حالة دفاع شرعي:;دفع بكيدية الاتهام=ندفع بكيدية الاتهام وتلفيقه بدليل:;دفع بتناقض الدليلين القولي والفني=يتعارض قول الشهود مع التقرير الفني:;دفع بعدم جدية التحريات=التحريات غير جدية لأن:;طعن بالتزوير=ندعي تزوير المحرر وشواهد التزوير:;طلب ندب خبير=نطلب ندب خبير لتكون مأموريته:;مذكرة رد وتعقيب=نرد على دفاع الخصم بالآتي:;مذكرة أسباب طعن بالنقض=أسباب الطعن: مخالفة القانون، القصور، الفساد في الاستدلال، الإخلال بحق الدفاع:']];
+BULK.forEach(([k,c,l])=>l.split(';').forEach(x=>{const[t,q]=x.split('=');TPL.push({c,t,x:SK[k](t,q)})}));
+const BASE=TPL.length, NL=String.fromCharCode(10);
+async function mine_(){
+  const u=await me();if(!u)return;
+  const{data}=await sb.from('lawyer_docs').select('*').order('id');
+  TPL.length=BASE;(data||[]).forEach(d=>TPL.push({c:'ملفاتي',t:esc(d.title),name:d.title,x:d.body,id:d.id}));glist();pick();
+}
+$('#glist').before(Object.assign(document.createElement('div'),{className:'row',innerHTML:'<button type="button" class="gold" id="gnew">إضافة نموذج</button><label class="btn">استيراد Word أو نص<input type="file" id="gimp" accept=".docx,.txt" hidden></label>'}));
+$('#glist').after(Object.assign(document.createElement('p'),{innerHTML:'<a href="https://manshurat.org" target="_blank" rel="noopener">نصوص القوانين (منشورات قانونية)</a><br><a href="https://www.cc.gov.eg" target="_blank" rel="noopener">أحكام محكمة النقض (الموقع الرسمي)</a>'}));
+$('#gx').insertAdjacentHTML('beforebegin','<input id="gname" placeholder="اسم النموذج" maxlength="150" aria-label="اسم النموذج">');
+$('#gdl').insertAdjacentHTML('afterend','<button type="button" class="gold" id="gsend">إرسال للعميل</button><button type="button" id="gsave">حفظ في ملفاتي</button><button type="button" id="gdel">حذف</button>');
+function openTpl(i,title,text){
+  cur=i;const t=TPL[i];$('#gt').textContent=t?(t.name||t.t):'نموذج جديد';
+  $('#gname').value=t?(t.name||t.t):(title||'');$('#gx').value=t?((!t.id&&!t.shared&&mem.get('tpl'+i))||t.x):(text||'');
+  $('#gsend').hidden=!(location.hash==='#chat'&&chat);$('#gdel').hidden=!t?.id;$('#ged').showModal();
+}
+$('#glist').onclick=e=>{const b=e.target.closest('[data-tpl]');if(b)openTpl(+b.dataset.tpl)};
+$('#gx').oninput=()=>{if(TPL[cur]&&!TPL[cur].id&&!TPL[cur].shared)mem.set('tpl'+cur,$('#gx').value)};
+$('#gnew').onclick=()=>openTpl(-1);
+$('#gimp').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    let text;
+    if(/\.txt$/i.test(f.name))text=await f.text();
+    else{await zipLib();const z=await JSZip.loadAsync(f);const x=new DOMParser().parseFromString(await z.file('word/document.xml').async('string'),'application/xml');text=[...x.getElementsByTagName('w:p')].map(p=>[...p.getElementsByTagName('w:t')].map(t=>t.textContent).join('')).join(NL)}
+    openTpl(-1,f.name.replace(/\.[^.]+$/,''),text);
+  }catch(x){toast('تعذر قراءة الملف')}
+};
+$('#gsave').onclick=async()=>{
+  const title=$('#gname').value.trim(), body=$('#gx').value;if(!title||!body.trim())return toast('اكتب الاسم والنص');
+  const id=TPL[cur]?.id, q=sb.from('lawyer_docs');
+  const{error}=id?await q.update({title,body}).eq('id',id):await q.insert({title,body});
+  if(error)return toast('لم يتم الحفظ');toast('تم الحفظ في ملفاتي');$('#ged').close();mine_();
+};
+$('#gdel').onclick=async()=>{
+  const b=$('#gdel');if(b.textContent!=='تأكيد الحذف'){b.textContent='تأكيد الحذف';return}
+  await sb.from('lawyer_docs').delete().eq('id',TPL[cur].id);b.textContent='حذف';$('#ged').close();mine_();
+};
+const fname=()=>$('#gname').value.trim()||'مستند';
+$('#gdl').onclick=async()=>{
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(await docx(fname(),$('#gx').value));a.download=fname()+'.docx';document.body.append(a);a.click();a.remove()}
+  catch(e){toast('تعذر إنشاء الملف. تأكد من الإنترنت')}
+};
+$('#gsend').onclick=async()=>{
+  if(!chat||!open_())return toast('المحادثة غير مفتوحة');
+  const b=$('#gsend');b.disabled=true;
+  try{
+    const file=await docx(fname(),$('#gx').value), path=chat.id+'/'+Date.now()+'.docx';
+    const up=await sb.storage.from('chat').upload(path,file,{contentType:file.type});if(up.error)throw 1;
+    const r=await sb.from('messages').insert({chat_id:chat.id,body:(fname()+'.docx').slice(0,200),file_path:path,from_owner:false}).select().single();if(r.error)throw 1;
+    bubble(r.data);$('#ged').close();$('#gpick').close();toast('تم الإرسال للعميل');
+  }catch(x){toast('لم يتم الإرسال')}
+  b.disabled=false;
+};
+// الدليل جوه الشات (للمحامي فقط)
+$('#send').insertAdjacentHTML('afterbegin','<button type="button" id="gbtn" aria-label="الدليل" hidden>📚</button>');
+document.body.insertAdjacentHTML('beforeend','<dialog id="gpick"><h3>إرسال من الدليل</h3><input id="pq" type="search" placeholder="ابحث..." aria-label="بحث"><div id="plist"></div><button type="button" id="pcl">إغلاق</button></dialog>');
+function pick(){const q=$('#pq').value.trim();$('#plist').innerHTML=TPL.map((t,i)=>(t.t+t.c).includes(q)?'<button type="button" class="item" data-p="'+i+'"><span>'+t.t+'</span><small>'+t.c+'</small></button>':'').join('')||'<p>لا توجد نتائج.</p>'}
+$('#pq').oninput=pick;$('#pcl').onclick=()=>$('#gpick').close();
+$('#gbtn').onclick=()=>{pick();$('#gpick').showModal()};
+$('#plist').onclick=e=>{const b=e.target.closest('[data-p]');if(b)openTpl(+b.dataset.p)};
+const gshow=()=>{$('#gbtn').hidden=!(lawyerMode&&location.hash==='#chat');if(lawyerMode&&location.hash==='#lguide')mine_()};
+addEventListener('hashchange',gshow);
+const openChat5_=openChat;openChat=async c=>{await openChat5_(c);gshow();if(lawyerMode)mine_()};
+glist();gshow();
+</script>
+<style>#gpick{width:min(560px,96vw);max-height:80vh}#plist .item{margin-bottom:6px}#plist small,#glist small{color:var(--muted)}#gname{margin:0 0 8px}#ged .row>[hidden],#gbtn[hidden]{display:none}#gbtn{flex:none;padding:8px 12px}label.btn{cursor:pointer}</style>
+<script>
+// نماذج المالك تظهر لكل المحامين
+const mineBase=mine_;
+mine_=async()=>{
+  await mineBase();
+  const{data}=await sb.from('guide_docs').select('*').order('id');
+  (data||[]).forEach(d=>TPL.push({c:esc(d.cat),t:esc(d.title),name:d.title,x:d.body,shared:true}));glist();pick();
+};
+if(lawyerMode)mine_();
+$('#panel').insertAdjacentHTML('beforeend','<div class="card"><h3>دليل المحامي: إضافة نماذج</h3><p>تظهر لكل المحامين المعتمدين.</p><form id="of"><input id="ocat" list="ocats" placeholder="القسم (مثال: عقود)" maxlength="80" required aria-label="القسم"><datalist id="ocats"></datalist><input id="otitle" placeholder="اسم النموذج" maxlength="150" required aria-label="اسم النموذج"><label class="btn">استيراد Word أو نص<input type="file" id="oimp" accept=".docx,.txt" multiple hidden></label><p class="hint">لو اخترت أكتر من ملف، كل ملف بيتحفظ كنموذج لوحده في القسم المكتوب.</p><textarea id="obody" rows="8" maxlength="100000" placeholder="نص النموذج" aria-label="نص النموذج"></textarea><button class="gold">إضافة للدليل</button></form><div id="olist2"></div></div>');
+$('#ocats').innerHTML=[...new Set(TPL.map(x=>x.c))].map(c=>'<option value="'+c+'">').join('');
+async function readDoc(f){
+  if(/\.txt$/i.test(f.name))return f.text();
+  await zipLib();const z=await JSZip.loadAsync(f);
+  const x=new DOMParser().parseFromString(await z.file('word/document.xml').async('string'),'application/xml');
+  return[...x.getElementsByTagName('w:p')].map(p=>[...p.getElementsByTagName('w:t')].map(t=>t.textContent).join('')).join(NL);
+}
+async function odocs(){
+  const{data}=await sb.from('guide_docs').select('id,cat,title').order('id',{ascending:false});
+  $('#olist2').innerHTML=(data||[]).map(d=>'<div class="row crow"><span><b>'+esc(d.title)+'</b><br><small>'+esc(d.cat)+'</small></span><button type="button" data-odel="'+d.id+'">حذف</button></div>').join('')||'<p>لم تضف نماذج بعد.</p>';
+}
+$('#oimp').onchange=async e=>{
+  const files=[...e.target.files];e.target.value='';if(!files.length)return;
+  const cat=$('#ocat').value.trim();
+  try{
+    if(files.length===1){$('#obody').value=await readDoc(files[0]);if(!$('#otitle').value)$('#otitle').value=files[0].name.replace(/\.[^.]+$/,'');return}
+    if(!cat)return toast('اكتب القسم الأول');
+    let n=0;
+    for(const f of files){const body=await readDoc(f).catch(()=>'');if(body.trim()&&!(await sb.from('guide_docs').insert({cat,title:f.name.replace(/\.[^.]+$/,'').slice(0,150),body})).error)n++}
+    toast('اتضاف '+n+' من '+files.length);odocs();
+  }catch(x){toast('تعذر قراءة الملف')}
+};
+$('#of').onsubmit=async e=>{
+  e.preventDefault();const body=$('#obody').value;if(!body.trim())return toast('اكتب نص النموذج');
+  const{error}=await sb.from('guide_docs').insert({cat:$('#ocat').value.trim(),title:$('#otitle').value.trim(),body});
+  if(error)return toast('لم يتم الحفظ');toast('اتضاف للدليل');$('#otitle').value=$('#obody').value='';odocs();
+};
+$('#olist2').onclick=async e=>{
+  const b=e.target.closest('[data-odel]');if(!b)return;
+  if(b.textContent!=='تأكيد الحذف'){b.textContent='تأكيد الحذف';return}
+  await sb.from('guide_docs').delete().eq('id',b.dataset.odel);odocs();
+};
+new MutationObserver(()=>{if(!$('#panel').hidden)odocs()}).observe($('#panel'),{attributeFilter:['hidden']});
+if(!$('#panel').hidden)odocs();
+</script>
+<script>
 if(location.hash==='#pick'&&!$('#pickfor').textContent)location.replace('#specs');
 requestAnimationFrame(()=>document.documentElement.classList.remove('boot'));
+</script>
+<style>#sig{width:100%;height:150px;background:#fff;border:2px dashed #A67F1B;border-radius:10px;touch-action:none}#decl{max-height:260px;overflow:auto;white-space:pre-line;line-height:1.9}.tw{overflow-x:auto}.tw td,.tw th{padding:6px;border-bottom:1px solid var(--border);white-space:nowrap}</style>
+<script>
+/* الإقرار: من المحامي وحده */
+const DECL=`أقر أنا المحامي الموقّع أدناه، بصفتي مقيداً بجدول المحامين المشتغلين، بإرادتي المنفردة، بالآتي:
+1- أن بياناتي ومستنداتي المقدمة صحيحة، وأنني غير ممنوع من مزاولة المهنة.
+2- أن ألتزم بمبادئ الشرف والاستقامة والنزاهة وآداب المحاماة وتقاليدها (المادة 62 من قانون المحاماة رقم 17 لسنة 1983).
+3- أن أحتفظ بما يفضي به إليّ موكلي من معلومات، ما لم يطلب مني إبداءها للدفاع عن مصالحه (المادة 79 محاماة).
+4- أن أمتنع عن الشهادة بما علمته عن طريق مهنتي إذا طلب مني ذلك من أبلغني به، ما لم يكن ذكره بقصد ارتكاب جناية أو جنحة (المادة 65 محاماة)، وألا أفشيه ولو بعد زوال صفتي (المادة 66 من قانون الإثبات رقم 25 لسنة 1968).
+5- ألا أقدم أي مساعدة أو مشورة لخصم موكلي في ذات النزاع أو نزاع مرتبط به، وألا أمثل مصالح متعارضة (المادة 80 محاماة).
+6- أنني أعلم أن الإخلال بذلك يعرضني للمساءلة التأديبية (المادة 98 محاماة) وللمسؤولية المدنية، وللمسؤولية الجنائية متى توافرت شروطها (المادة 310 من قانون العقوبات).`;
+(()=>{const inp=$('#lf [name=nda_path]');if(!inp)return;const fs=inp.closest('fieldset');
+fs.innerHTML='<legend>إقرار المحامي (إجباري)</legend><div id="decl"></div><label><input type="checkbox" id="dok"> قرأت الإقرار وأوافق عليه</label><p>إمضتك:</p><canvas id="sig" width="600" height="200"></canvas><button type="button" id="sclr">مسح الإمضة</button><input type="file" name="nda_path" hidden>';
+$('#decl').textContent=DECL;
+const c=$('#sig'),x=c.getContext('2d');let on=false,n=0;
+const pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*600/r.width,(e.clientY-r.top)*200/r.height]};
+c.onpointerdown=e=>{on=true;c.setPointerCapture(e.pointerId);x.beginPath();x.moveTo(...pt(e))};
+c.onpointermove=e=>{if(!on)return;x.lineWidth=3;x.strokeStyle='#111';x.lineTo(...pt(e));x.stroke();n++};
+c.onpointerup=()=>on=false;$('#sclr').onclick=()=>{x.clearRect(0,0,600,200);n=0};
+document.addEventListener('submit',e=>{if(e.target.id!=='lf')return;
+ if(!$('#dok').checked||n<15){e.preventDefault();e.stopImmediatePropagation();return toast('وافق على الإقرار وامضِ أولاً')}
+ const f=e.target.elements,o=document.createElement('canvas'),g=o.getContext('2d');o.width=1000;o.height=1500;
+ g.fillStyle='#fff';g.fillRect(0,0,1000,1500);g.fillStyle='#111';g.direction='rtl';g.textAlign='right';let y=80;
+ const line=(t,s=26)=>{g.font=s+'px sans-serif';let l='';for(const w of t.split(' ')){if(g.measureText(l+w).width>900){g.fillText(l,950,y);y+=s*1.6;l=''}l+=w+' '}g.fillText(l,950,y);y+=s*1.8};
+ line('إقرار محامٍ بالتزاماته المهنية وحفظ سر الموكلين',34);DECL.split('\n').forEach(t=>line(t));
+ line('الاسم: '+(f.full_name?.value||''));line('رقم القيد بالنقابة: '+(f.bar_no?.value||''));line('التاريخ والوقت: '+new Date().toLocaleString('ar-EG'));line('إمضاء المحامي المقر:');g.drawImage(c,500,y,450,150);
+ const b=atob(o.toDataURL('image/png').split(',')[1]),d=new DataTransfer();d.items.add(new File([Uint8Array.from(b,q=>q.charCodeAt(0))],'iqrar.png',{type:'image/png'}));inp.files=d.files;},true);
+})();
+
+/* الخصومات والنسب وكشف الحساب */
+const M=v=>Number(v||0).toFixed(2), T=(h,r)=>'<div class="tw"><table><tr>'+h.map(a=>'<th>'+a+'</th>').join('')+'</tr>'+r.map(a=>'<tr>'+a.map(b=>'<td>'+b+'</td>').join('')+'</tr>').join('')+'</table></div>';
+// الموكل
+$('#ref').insertAdjacentHTML('afterend','<input id="vch" placeholder="كود الفاوتشر (اختياري)"><button type="button" id="qt">احسب السعر بعد الخصم</button><p id="qr"></p><button type="button" id="shr">شارك التطبيق واكسب فاوتشر</button>');
+$('#qt').onclick=async()=>{if(!picked)return toast('اختر الخدمة أولاً');await user();const{data,error}=await sb.rpc('quote',{p_title:picked,p_code:$('#vch').value.trim()});$('#qr').textContent=error?'تعذر حساب السعر':data==null?'لا يوجد سعر محدد':'المطلوب تحويله: '+M(data)+' ج.م'};
+$('#shr').onclick=async()=>{const u=await me();if(!u||u.is_anonymous)return toast('سجل دخول أولاً');const url=location.origin+location.pathname+'?r='+u.id;navigator.share?navigator.share({url}):navigator.clipboard.writeText(url).then(()=>toast('تم نسخ الرابط'));const{data}=await sb.from('offers').select('code,percent').eq('owner_id',u.id);if(data?.length)$('#qr').textContent='فاوتشراتك: '+data.map(v=>v.code+' ('+v.percent+'%)').join('، ')};
+const rf=new URLSearchParams(location.search).get('r');if(rf)mem.set('refby',rf);
+// المحامي: الإجمالي + سجل كل استشارة
+new MutationObserver(async()=>{const u=await me();if(!u||$('#led')||!$('#payf'))return;$('#dues').insertAdjacentHTML('beforeend','<div id="led"></div>');
+ const[a,b]=await Promise.all([sb.from('chats').select('*').eq('lawyer_id',u.id).eq('status','open').order('created_at'),sb.from('settlements').select('*').eq('lawyer_id',u.id)]);
+ const s=(r,k)=>(r||[]).reduce((t,q)=>t+Number(q[k]||0),0);
+ $('#led').innerHTML='<h3>سجل الحساب</h3>'+T(['التاريخ','الخدمة','السعر','الخصم','المدفوع لك','النسبة','للتطبيق'],(a.data||[]).map(r=>[new Date(r.created_at).toLocaleDateString('ar-EG'),esc(r.title),M(r.list_price),M(r.discount),M(r.amount),Number(r.rate)+'%',M(r.fee)]))+'<p>إجمالي العمولات '+M(s(a.data,'fee'))+' − المسدد '+M(s(b.data,'amount'))+' = <b>المستحق للتطبيق '+M(s(a.data,'fee')-s(b.data,'amount'))+' ج.م</b></p>';
+}).observe($('#dues'),{childList:true});
+// المالك
+$('#panel').insertAdjacentHTML('beforeend','<div class="card"><h3>العروض والفاوتشرز (على حساب المنصة)</h3><p class="stop">تنبيه: المادة 71 من قانون المحاماة تحظر وسائل الترغيب والوسطاء. راجع النقابة أو محامياً قبل التفعيل.</p><form id="of"><input name="code" placeholder="كود الفاوتشر (اتركه فارغاً لعرض تلقائي)"><select name="service" id="os"></select><input name="percent" type="number" min="1" max="20" placeholder="خصم % من سعر الخدمة (حتى 20)" required><input name="max_uses" type="number" min="1" placeholder="أقصى عدد استخدام"><label>ينتهي<input name="ends" type="date"></label><button class="gold">إضافة</button></form><label>خصم فاوتشر المشاركة %<input id="rp" type="number" min="0" max="20"></label><button type="button" id="rps">حفظ</button><div id="ofl"></div></div><div class="card"><h3>نسبة خاصة (بونص للمحامي)</h3><form id="rt"><select name="lawyer_id" id="rl" required></select><select name="service" id="rs"></select><input name="rate" type="number" min="0" max="20" placeholder="النسبة التي تُخصم منه %" required><button class="gold">حفظ النسبة</button></form><div id="rank"></div></div>');
+async function ownerExtra(){
+ const[l,c,o,r]=await Promise.all([sb.from('lawyers').select('id,full_name').eq('approved',true),sb.from('chats').select('lawyer_id,client_id').eq('status','open'),sb.from('offers').select('*'),sb.from('rates').select('*')]);
+ if(o.error)return $('#ofl').textContent='شغّل ملف SQL في Supabase أولاً';
+ const sv='<option value="">كل الخدمات</option>'+Object.keys(cfg.servicePrices||{}).map(k=>'<option>'+esc(k)+'</option>').join('');$('#os').innerHTML=sv;$('#rs').innerHTML=sv;
+ $('#rp').value=cfg.referral||0;
+ $('#rl').innerHTML=(l.data||[]).map(q=>'<option value="'+q.id+'">'+esc(q.full_name)+'</option>').join('');
+ const all=new Set((c.data||[]).map(q=>q.client_id)).size||1;
+ const rk=(l.data||[]).map(q=>{const m=(c.data||[]).filter(z=>z.lawyer_id===q.id),k=new Set(m.map(z=>z.client_id)).size;return[esc(q.full_name),k,Math.round(k/all*100)+'%',m.length,(r.data||[]).filter(z=>z.lawyer_id===q.id).map(z=>esc(z.service||'الكل')+': '+z.rate+'%').join('<br>')||'20%']}).sort((a,b)=>b[1]-a[1]);
+ $('#rank').innerHTML=T(['المحامي','موكلين','النسبة من الموكلين','استشارات','نسبته'],rk);
+ $('#ofl').innerHTML=(o.data||[]).map(q=>'<div class="row crow"><span>'+esc(q.code||'عرض تلقائي')+' · '+q.percent+'% · '+esc(q.service||'كل الخدمات')+'</span><button type="button" data-off="'+q.id+'">حذف</button></div>').join('');
+}
+$('#of').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));for(const k in d)d[k]=d[k]||null;const{error}=await sb.from('offers').insert(d);toast(error?'لم يتم الحفظ':'تمت الإضافة');ownerExtra()};
+$('#ofl').onclick=async e=>{const id=e.target.dataset.off;if(!id)return;await sb.from('offers').update({active:false,max_uses:0}).eq('id',id);ownerExtra()};
+$('#rt').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));const{error}=await sb.from('rates').upsert(d,{onConflict:'lawyer_id,service'});toast(error?'لم يتم الحفظ':'تم الحفظ');ownerExtra()};
+$('#rps').onclick=async()=>{cfg.referral=+$('#rp').value||0;await save()};
+coms=async()=>{$('#clim').value=com().limit;$('#cnum').value=com().number;priceRows();
+ const[a,b,c]=await Promise.all([sb.from('lawyers').select('id,full_name,phone').eq('approved',true),sb.from('chats').select('lawyer_id,fee').eq('status','open'),sb.from('settlements').select('*')]);
+ const s=(r,id,k)=>(r||[]).filter(q=>q.lawyer_id===id).reduce((t,q)=>t+Number(q[k]||0),0);
+ $('#coms').innerHTML=(a.data||[]).map(l=>{const due=Math.round((s(b.data,l.id,'fee')-s(c.data,l.id,'amount'))*100)/100;return '<div class="row crow"><span><b>'+esc(l.full_name)+'</b><br><small>'+esc(l.phone)+' · عليه '+due+' ج.م</small></span>'+(due>0?'<button type="button" data-got="'+l.id+'" data-due="'+due+'">استلمت</button>':'')+'</div>'}).join('')||'<p>لا يوجد محامون.</p>';ownerExtra()};
+new MutationObserver(()=>{if(!$('#panel').hidden)ownerExtra()}).observe($('#panel'),{attributeFilter:['hidden']});
+if(!$('#panel').hidden)coms();
 </script>
 </body>
 </html>
